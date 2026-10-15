@@ -11,8 +11,11 @@
 # WANDB_* stay under $REPO/wandb (gitignored). /scratch/ssing226 is not
 # writable on compute nodes (mkdir errno 13); restage jobs already fell
 # back to the repo wandb/ directory.
-conda activate venv
-PYTHON="${CONDA_PREFIX}/bin/python"
+unset LD_PRELOAD
+export TMPDIR=/tmp
+REPO_ROOT="${REPO_ROOT:-/rhome/ssing226/MastersThesis}"
+# shellcheck disable=SC1091
+source "${REPO_ROOT}/scripts/batch_env.sh"
 REPO_ROOT="/rhome/ssing226/MastersThesis"
 cd "$REPO_ROOT"
 export PYTHONPATH="${REPO_ROOT}"

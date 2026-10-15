@@ -29,6 +29,11 @@ alwaysApply: true
   They do not solve encoder identifiability (z0 cosine ~0.996) for H2.
 - Reproducibility: every job logs `git_hash` + dirty flag. The trainer
   refuses to start on a missing repo or dirty tree unless `--allow-dirty`.
+- Batch scripts sanitize environment (`LD_PRELOAD` unset, `TMPDIR`/`WANDB`
+  node-writable, full-path interpreter). Source `scripts/batch_env.sh`.
+  `TMPDIR` is `/tmp`. W&B dirs stay under the repo `wandb/` tree. Never
+  point `TMPDIR` or `WANDB_*` at `/scratch/ssing226/`. Do not `conda activate`
+  inside a batch script.
 - Serialize launches that can write into the tracked tree. Do not
   `sbatch` a git-clean training job while another in-flight job may
   create untracked files under the repo. Run-generated JSON tables

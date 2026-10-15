@@ -15,9 +15,12 @@
 # Usage:
 #   sbatch scripts/run_h1_stab.sh Thesis/metrics_with_features.parquet --seed 0
 
-conda activate venv
+unset LD_PRELOAD
+export TMPDIR=/tmp
 set -euo pipefail
-PYTHON="${CONDA_PREFIX}/bin/python"
+REPO_ROOT="${REPO_ROOT:-/rhome/ssing226/MastersThesis}"
+# shellcheck disable=SC1091
+source "${REPO_ROOT}/scripts/batch_env.sh"
 REPO_ROOT="/rhome/ssing226/MastersThesis"
 cd "$REPO_ROOT"
 
@@ -38,10 +41,6 @@ export PYTHONPATH="${REPO_ROOT}"
 export WANDB_PROJECT="${WANDB_PROJECT:-latent-ode-maize-100}"
 # Keep artifact/cache off $HOME — epoch-wise W&B artifacts filled
 # ~/.cache/wandb (~25G) and killed seeds 3–4 with ENOSPC/EDQUOT.
-export WANDB_DIR="${WANDB_DIR:-/scratch/ssing226/wandb}"
-export WANDB_CACHE_DIR="${WANDB_CACHE_DIR:-/scratch/ssing226/wandb-cache}"
-export WANDB_ARTIFACT_DIR="${WANDB_ARTIFACT_DIR:-/scratch/ssing226/wandb-artifacts}"
-mkdir -p "${WANDB_DIR}" "${WANDB_CACHE_DIR}" "${WANDB_ARTIFACT_DIR}"
 export MPLBACKEND=Agg
 export MPLCONFIGDIR="${REPO_ROOT}/.mplconfig"
 

@@ -12,9 +12,12 @@
 # One prefix-60 NCDE seed. Primary D-017 endpoint. Kill date 2026-10-25.
 # Usage: sbatch scripts/run_ncde_extrap.sh Thesis/metrics_with_features.parquet --seed N
 
-conda activate venv
+unset LD_PRELOAD
+export TMPDIR=/tmp
 set -euo pipefail
-PYTHON="${CONDA_PREFIX}/bin/python"
+REPO_ROOT="${REPO_ROOT:-/rhome/ssing226/MastersThesis}"
+# shellcheck disable=SC1091
+source "${REPO_ROOT}/scripts/batch_env.sh"
 REPO_ROOT="/rhome/ssing226/MastersThesis"
 cd "$REPO_ROOT"
 

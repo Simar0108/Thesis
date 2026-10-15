@@ -17,8 +17,11 @@
 #   bash scripts/run_hypothesis_one.sh Thesis/metrics_with_features.parquet \
 #     --ode-checkpoint checkpoints/overfit_best_overfit-sanity.ckpt
 
-conda activate venv
-PYTHON="${CONDA_PREFIX}/bin/python"
+unset LD_PRELOAD
+export TMPDIR=/tmp
+REPO_ROOT="${REPO_ROOT:-/rhome/ssing226/MastersThesis}"
+# shellcheck disable=SC1091
+source "${REPO_ROOT}/scripts/batch_env.sh"
 
 REPO_ROOT="/rhome/ssing226/MastersThesis"
 cd "$REPO_ROOT"

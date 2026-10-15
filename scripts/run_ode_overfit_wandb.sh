@@ -19,9 +19,13 @@
 #   wandb login
 
 set -euo pipefail
+unset LD_PRELOAD
+export TMPDIR=/tmp
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$REPO_ROOT"
+# shellcheck disable=SC1091
+source "${REPO_ROOT}/scripts/batch_env.sh"
 
 PARQUET="${1:-}"
 if [[ -z "${PARQUET}" ]]; then
@@ -38,10 +42,6 @@ fi
 export PYTHONPATH="${REPO_ROOT}"
 export WANDB_PROJECT="${WANDB_PROJECT:-latent-ode-overfit}"
 [[ -n "${WANDB_ENTITY:-}" ]] && export WANDB_ENTITY
-
-# Use the active conda env's Python explicitly (avoids base/venv Python confusion)
-PYTHON="${CONDA_PREFIX:-$(dirname $(which python))}/bin/python"
-[[ ! -x "${PYTHON}" ]] && PYTHON="$(which python)"
 
 exec "${PYTHON}" -m ode.overfit_test \
   --parquet "${PARQUET}" \

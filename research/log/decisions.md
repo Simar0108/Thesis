@@ -675,6 +675,37 @@ cosine, `train_dz_dt_size_std`, acceleration ratio, and per-track r/K
 variance. `h1_final_best` SHA256 was not recomputed. Tray overlap is
 unchanged.
 
+### D-023 addendum — launcher failure (2026-10-15)
+
+**Failed jobs.** 29959243 (seed 0, 6 s), 29959244 (seed 1, 2 s),
+29959245 (seed 2, 1 s), all FAILED 1:0 on gpu08. No `best.ckpt`, no
+`COMPLETE`. Eval 29959246 was `DependencyNeverSatisfied` and was
+cancelled. `h1_final_best` was not opened. The Phase A table above
+is unchanged.
+
+**Root cause, three parts.**
+
+1. `LD_PRELOAD=/tmp/libcuda_stub.so` leaked from the login-node submit
+   environment. The compute node has no such file. The dynamic linker
+   ignored it. That alone did not exit the job.
+2. `conda` is not on the batch `PATH`, so `conda activate venv` failed
+   and `CONDA_PREFIX` was never set.
+3. The script then created W&B directories under `/scratch/ssing226/`.
+   That path is not writable on gpu08 (`TMPDIR` was reset to `/tmp`
+   for the same reason). `set -e` killed the job on `mkdir`. Python
+   never started.
+
+**Fix.** `scripts/batch_env.sh` is sourced by the batch scripts:
+`LD_PRELOAD` unset, `TMPDIR=/tmp`, W&B under the repo `wandb/` tree,
+interpreter `/rhome/ssing226/.conda/envs/venv/bin/python`. D-023 no
+longer passes `--allow-dirty`. `ode/train_h1_seed.py` logs `ode_nfe`
+from epoch 0 and writes `COMPLETE` only when `best.ckpt` exists and
+the NFE budget did not pause. `scripts/run_h1bctx.sh` runs
+`ode.smoke_h1bctx` (one CPU validation step at K=9) before `sbatch`.
+Gate unchanged: 3-seed mean in-window test MSE in [0.194, 0.246].
+z0 cosine, test MAE, and seed-band coverage stay reporting-only.
+Kill date 2026-10-25.
+
 ---
 
 ## D-024 — Gompertz parameter-decoding arm (Phase A approved)

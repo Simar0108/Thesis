@@ -12,8 +12,11 @@
 # Re-score colliding pathreg ckpts into unique --out-dir. No training.
 # Does not write figures/h1_lock or checkpoints/h1_final_best.
 
-conda activate venv
-PYTHON="${CONDA_PREFIX}/bin/python"
+unset LD_PRELOAD
+export TMPDIR=/tmp
+REPO_ROOT="${REPO_ROOT:-/rhome/ssing226/MastersThesis}"
+# shellcheck disable=SC1091
+source "${REPO_ROOT}/scripts/batch_env.sh"
 REPO_ROOT="/rhome/ssing226/MastersThesis"
 cd "$REPO_ROOT"
 export PYTHONPATH="${REPO_ROOT}"

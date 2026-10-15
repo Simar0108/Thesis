@@ -16,9 +16,11 @@
 #     --no-normalize-z0 --time-weighted-loss --size-only-loss \
 #     --name overfit-run7 --epochs 500
 
-conda activate venv
-# Ensure we use the venv Python, not the base one
-PYTHON="${CONDA_PREFIX}/bin/python"
+unset LD_PRELOAD
+export TMPDIR=/tmp
+REPO_ROOT="${REPO_ROOT:-/rhome/ssing226/MastersThesis}"
+# shellcheck disable=SC1091
+source "${REPO_ROOT}/scripts/batch_env.sh"
 
 REPO_ROOT="/rhome/ssing226/MastersThesis"
 cd "$REPO_ROOT"

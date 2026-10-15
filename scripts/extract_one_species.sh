@@ -5,16 +5,17 @@ set -euo pipefail
 # Usage: scripts/extract_one_species.sh SPECIES
 # Output and COMPLETE sentinel: /scratch/ssing226/mfwd/extract/SPECIES/
 
+unset LD_PRELOAD
+export TMPDIR=/tmp
 SPECIES="${1:?usage: $0 SPECIES}"
 REPO_ROOT="/rhome/ssing226/MastersThesis"
+# shellcheck disable=SC1091
+source "${REPO_ROOT}/scripts/batch_env.sh"
 GT="/scratch/ssing226/mfwd/gt.csv"
 IMAGE_ROOT="/scratch/ssing226/mfwd/extracted/trays"
 OUT="/scratch/ssing226/mfwd/extract/${SPECIES}"
-PYTHON="${CONDA_PREFIX:-/rhome/ssing226/.conda/envs/venv}/bin/python"
 
-mkdir -p "${OUT}" /scratch/ssing226/mfwd/verify/mpl
-export MPLBACKEND=Agg
-export MPLCONFIGDIR="/scratch/ssing226/mfwd/verify/mpl"
+mkdir -p "${OUT}"
 export PYTHONUNBUFFERED=1
 
 exec "${PYTHON}" "${REPO_ROOT}/scripts/extract_one_species.py" \

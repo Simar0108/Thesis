@@ -176,11 +176,12 @@ def main() -> None:
     seeds = []
     test_rows = []
     for seed in range(args.n_seeds):
-        ckpt = REPO / "checkpoints" / "h1bctxK" / f"seed{seed}" / "best.ckpt"
+        ckpt_dir = REPO / "checkpoints" / "h1bctxK" / f"seed{seed}"
+        ckpt = ckpt_dir / "best.ckpt"
         if "h1_final_best" in str(ckpt):
             raise SystemExit("REFUSE: will not score h1_final_best as a D-023 seed")
-        if not ckpt.is_file():
-            print(f"[d023] missing {ckpt}", flush=True)
+        if not (ckpt_dir / "COMPLETE").is_file() or not ckpt.is_file():
+            print(f"[d023] skip seed {seed}: no COMPLETE+best.ckpt ({ckpt_dir})", flush=True)
             continue
         module = load_ode_module(ckpt, device, strict=False)
         k = int(getattr(module.model.context_encoder, "n_context_frames", -1))

@@ -30,13 +30,18 @@ from ode.data.datamodule import (
     audit_z_coverage,
 )
 from ode.data.dataset import PlantTrackStateDataset
-from ode.repro import assert_clean_or_allowed
+from ode.repro import assert_clean_or_allowed, write_complete
 from ode.train_baselines import clip_tracks_to_time_frac, select_discrete_tracks
-from ode.callbacks_h1 import BestEpochGateCallback, FixedHorizonValCallback
+from ode.callbacks_h1 import (
+    BestEpochGateCallback,
+    FixedHorizonValCallback,
+    NFEBudgetCallback,
+)
 from ode.train_multi import EpochGatedModelCheckpoint, MultiTrackLightning
 from ode.training_loop import LINEAR_SIZE_WEIGHT, LOG_SIZE_EPS
 
 REPO = Path(__file__).resolve().parent.parent
+KILL_DATE = "2026-10-25"
 
 # From h1_final_best/best.ckpt hyper_parameters (epoch field is 20; train 400).
 H1_HP = dict(
@@ -96,7 +101,11 @@ def main() -> None:
                     help="If >0, log val_full_horizon_mse every N epochs and select best on it.")
     p.add_argument("--n-context-frames", type=int, default=3,
                     help="Context length K. Default 3 is the lock. D-023 uses 9.")
+    p.add_argument("--nfe-limit", type=int, default=150)
+    p.add_argument("--nfe-sustain", type=int, default=3)
     args = p.parse_args()
+    if "h1bctx" in args.run_tag and args.allow_dirty:
+        raise SystemExit("REFUSE: D-023 does not accept --allow-dirty")
 
     git = assert_clean_or_allowed(REPO, args.allow_dirty)
     L.seed_everything(args.seed, workers=True)
@@ -196,10 +205,16 @@ def main() -> None:
         min_epoch=0, dirpath=str(out_dir), filename="best",
         monitor=monitor, mode="min", save_top_k=1,
     )
+    nfe_cb = NFEBudgetCallback(
+        limit=int(args.nfe_limit),
+        sustain_epochs=int(args.nfe_sustain),
+        out_dir=out_dir,
+    )
     callbacks = []
     if args.fixed_horizon_val_every > 0:
         # Must run before EMAWeightAveraging.on_validation_epoch_end swaps weights back.
         callbacks.append(FixedHorizonValCallback(every_n_epochs=args.fixed_horizon_val_every))
+    callbacks.append(nfe_cb)
     if args.ema_decay > 0:
         callbacks.append(EMAWeightAveraging(decay=float(args.ema_decay)))
     callbacks.extend([art_cb, best_cb, BestEpochGateCallback(best_cb, min_epoch=20)])
@@ -210,17 +225,57 @@ def main() -> None:
         gradient_clip_val=1.0, log_every_n_steps=1,
     )
     trainer.fit(module, datamodule=dm)
-    print(f"[h1_seed] done {name} val={trainer.callback_metrics.get(monitor)}")
-    print(f"[h1_seed] ckpt dir {out_dir} monitor={monitor}")
+    metrics = trainer.callback_metrics
+    print(f"[h1_seed] done {name} val={metrics.get(monitor)}")
+    for key in (
+        "train_dz_dt_size_std_epoch",
+        "train_dz_dt_size_std",
+        "z_traj/acceleration_ratio",
+        "val_track_mse_mean",
+        "head/r_std",
+        "head/K_mean",
+        "head/sat_pre_std",
+        "ode_nfe",
+    ):
+        if key in metrics:
+            print(f"[h1_seed] {key}={metrics[key]}")
+    print(
+        f"[h1_seed] ckpt dir {out_dir} monitor={monitor} "
+        f"git={git['git_hash']} dirty={git['git_dirty']} kill_date={KILL_DATE}"
+    )
+    best_ckpt = out_dir / "best.ckpt"
+    nfe_paused = nfe_cb.paused or (out_dir / "NFE_PAUSE").is_file()
+    if best_ckpt.is_file() and not nfe_paused:
+        write_complete(
+            out_dir,
+            extra=(
+                f"seed={args.seed} monitor={monitor} git={git['git_hash']} "
+                f"dirty={git['git_dirty']} n_context_frames={args.n_context_frames}\n"
+            ),
+        )
+        print(f"[h1_seed] wrote COMPLETE {out_dir / 'COMPLETE'}")
+    else:
+        print(
+            f"[h1_seed] COMPLETE withheld best_ckpt={best_ckpt.is_file()} "
+            f"nfe_paused={nfe_paused}"
+        )
     if args.wandb:
         try:
             import wandb
             if wandb.run is not None:
                 wandb.summary["git_hash"] = git["git_hash"]
+                wandb.summary["git_dirty"] = git["git_dirty"]
                 wandb.summary["ckpt_monitor"] = monitor
+                wandb.summary["nfe_paused"] = bool(nfe_cb.paused)
+                wandb.summary["kill_date"] = KILL_DATE
                 wandb.finish()
         except ImportError:
             pass
+    if nfe_paused:
+        raise SystemExit(
+            f"PAUSE: ode_nfe sustained > {args.nfe_limit} "
+            f"for {args.nfe_sustain} epochs"
+        )
 
 
 if __name__ == "__main__":

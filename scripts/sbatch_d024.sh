@@ -12,14 +12,16 @@
 # GPU training for one D-024 seed. Submit only through scripts/run_d024.sh,
 # which runs the CPU smoke test first. Does not pass --allow-dirty.
 
-conda activate venv
+unset LD_PRELOAD
+export TMPDIR=/tmp
 set -euo pipefail
 if [[ "${D024_PREFLIGHT:-}" != "ok" ]]; then
   echo "REFUSE: run scripts/run_d024.sh so the CPU smoke test runs before sbatch" >&2
   exit 1
 fi
-PYTHON="${CONDA_PREFIX}/bin/python"
 REPO_ROOT="/rhome/ssing226/MastersThesis"
+# shellcheck disable=SC1091
+source "${REPO_ROOT}/scripts/batch_env.sh"
 cd "$REPO_ROOT"
 
 PARQUET="${1:-}"
