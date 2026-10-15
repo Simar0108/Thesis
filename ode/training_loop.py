@@ -213,6 +213,7 @@ class LatentODELightning(L.LightningModule):
         diversity_weight: float = 0.0,
         use_track_embed: bool = False,
         track_embed_dim: int = 16,
+        gompertz_readout: bool = False,
         **kwargs,
     ) -> None:
         super().__init__()
@@ -265,6 +266,7 @@ class LatentODELightning(L.LightningModule):
             ode_t_mid=ode_t_mid,
             use_track_embed=use_track_embed,
             track_embed_dim=track_embed_dim,
+            gompertz_readout=gompertz_readout,
         )
         self._last_aux = None
         self._last_pred = None
@@ -318,6 +320,7 @@ class LatentODELightning(L.LightningModule):
             t_abs = t_absolute
         pred, aux = self.model(
             states_5d, t_abs, return_aux=True, track_ids=batch.get("track_ids"),
+            t_hours=t_absolute if getattr(self.model, "gompertz_readout", False) else None,
         )
         pred = pred.permute(1, 0, 2)
         horizon_frac = self._get_horizon_fraction()
@@ -398,6 +401,18 @@ class LatentODELightning(L.LightningModule):
                         (sat_pre.abs() > 5).float().mean(),
                     ]).max(),
                 }
+            gparams = getattr(aux, "gompertz", None)
+            if gparams is not None:
+                r_day = gparams[:, [0, 3]] * 24.0
+                k_px = gparams[:, [1, 4]]
+                logs_pre["gompertz/r_per_day_mean"] = r_day.mean()
+                logs_pre["gompertz/r_per_day_std"] = r_day.std(unbiased=False)
+                logs_pre["gompertz/r_w_per_day_std"] = r_day[:, 0].std(unbiased=False)
+                logs_pre["gompertz/r_h_per_day_std"] = r_day[:, 1].std(unbiased=False)
+                logs_pre["gompertz/K_mean"] = k_px.mean()
+                logs_pre["gompertz/K_std"] = k_px.std(unbiased=False)
+                logs_pre["gompertz/K_w_std"] = k_px[:, 0].std(unbiased=False)
+                logs_pre["gompertz/K_h_std"] = k_px[:, 1].std(unbiased=False)
         logs = {
             f"{prefix}_loss": total_loss.detach(),
             f"{prefix}_geo_loss": geo_loss.detach(),
@@ -436,6 +451,22 @@ class LatentODELightning(L.LightningModule):
         self._last_aux = aux
         self._last_pred = pred
         return total_loss, logs, batch_size
+
+    def on_fit_start(self) -> None:
+        if not getattr(self.model, "gompertz_readout", False):
+            return
+        dm = getattr(self.trainer, "datamodule", None)
+        transformer = getattr(dm, "_transformer", None) if dm is not None else None
+        if transformer is None or not getattr(transformer, "_fitted", False):
+            raise RuntimeError(
+                "gompertz_readout requires a fitted train-only GaussianStateTransformer"
+            )
+        self.model.set_sigma_stats(
+            transformer._mean_sigma_w,
+            transformer._std_sigma_w,
+            transformer._mean_sigma_h,
+            transformer._std_sigma_h,
+        )
 
     def on_train_epoch_start(self) -> None:
         if self.freeze_affine_epochs > 0 and self.current_epoch == self.freeze_affine_epochs:

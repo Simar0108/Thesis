@@ -36,6 +36,7 @@ def _fourier_time_features(t: torch.Tensor, n_freqs: int = 4) -> torch.Tensor:
 class ModelAux:
     z0: torch.Tensor
     ht: Optional[torch.Tensor] = None
+    gompertz: Optional[torch.Tensor] = None
 
 
 class ContextEncoderMLP(nn.Module):
@@ -442,6 +443,7 @@ class LatentODE(nn.Module):
         phased_ode: bool = False,
         use_track_embed: bool = False,
         track_embed_dim: int = 16,
+        gompertz_readout: bool = False,
     ) -> None:
         super().__init__()
         self.solver = solver
@@ -489,6 +491,61 @@ class LatentODE(nn.Module):
         else:
             self.output_scale = None
             self.output_bias = None
+        self.gompertz_readout = bool(gompertz_readout)
+        if self.gompertz_readout:
+            from ode.gompertz_head import GompertzHead, SizeResidualMLP
+
+            self.gompertz_head = GompertzHead(latent_dim)
+            self.size_residual = SizeResidualMLP(latent_dim)
+            self.register_buffer("sigma_mean", torch.zeros(2))
+            self.register_buffer("sigma_std", torch.ones(2))
+            self.register_buffer("sigma_stats_ready", torch.zeros(1))
+
+    def set_sigma_stats(
+        self, mean_w: float, std_w: float, mean_h: float, std_h: float,
+    ) -> None:
+        """Train-only σ mean/std. Val and test must not refit these."""
+        if not self.gompertz_readout:
+            raise RuntimeError("set_sigma_stats requires gompertz_readout")
+        mean = torch.tensor([float(mean_w), float(mean_h)], dtype=self.sigma_mean.dtype)
+        std = torch.tensor([float(std_w), float(std_h)], dtype=self.sigma_std.dtype)
+        self.sigma_mean.copy_(mean)
+        self.sigma_std.copy_(std.clamp(min=1e-8))
+        self.sigma_stats_ready.fill_(1.0)
+
+    def _gompertz_size(
+        self,
+        pred: torch.Tensor,
+        z0: torch.Tensor,
+        ht: torch.Tensor,
+        t_norm: torch.Tensor,
+        t: torch.Tensor,
+        t_hours: Optional[torch.Tensor],
+    ) -> tuple[torch.Tensor, torch.Tensor]:
+        from ode.gompertz_head import gompertz_curve
+
+        if float(self.sigma_stats_ready.item()) < 0.5:
+            raise RuntimeError(
+                "gompertz_readout requires train-only sigma stats via set_sigma_stats"
+            )
+        params = self.gompertz_head(z0)
+        batch = pred.shape[1]
+        if t_hours is None:
+            hours = t.reshape(-1).unsqueeze(0).expand(batch, -1)
+        elif t_hours.dim() == 1:
+            hours = t_hours.unsqueeze(0).expand(batch, -1)
+        else:
+            hours = t_hours
+        hours = hours.to(device=pred.device, dtype=pred.dtype)
+        raw_w = gompertz_curve(hours, params[:, 1], params[:, 0], params[:, 2])
+        raw_h = gompertz_curve(hours, params[:, 4], params[:, 3], params[:, 5])
+        raw = torch.stack([raw_w, raw_h], dim=-1)
+        z = (raw - self.sigma_mean.view(1, 1, 2)) / self.sigma_std.view(1, 1, 2)
+        z = z.permute(1, 0, 2).to(dtype=pred.dtype)
+        residual = self.size_residual(ht, t_norm)
+        pred = pred.clone()
+        pred[:, :, 2:4] = z + residual
+        return pred, params
 
     def forward(
         self,
@@ -496,12 +553,14 @@ class LatentODE(nn.Module):
         t: torch.Tensor,
         return_aux: bool = False,
         track_ids: Optional[torch.Tensor] = None,
+        t_hours: Optional[torch.Tensor] = None,
     ) -> torch.Tensor | tuple[torch.Tensor, ModelAux]:
         t_span = (t[-1] - t[0]).clamp(min=0.001)
         t_norm = (t - t[0]) / t_span
         h0 = self.context_encoder(states, t_norm)
         if self.normalize_z0:
             h0 = h0 / h0.norm(dim=-1, keepdim=True).clamp(min=1e-08)
+        z0_head = h0
         if self.track_embedding is not None:
             if track_ids is None:
                 raise ValueError("use_track_embed=True requires track_ids in forward")
@@ -524,6 +583,9 @@ class LatentODE(nn.Module):
             dec_in = ht
         raw = self.decoder(dec_in, t_norm)
         pred = raw * self.output_scale + self.output_bias if self.output_scale is not None else raw
+        gompertz = None
+        if self.gompertz_readout:
+            pred, gompertz = self._gompertz_size(pred, z0_head, ht, t_norm, t, t_hours)
         if return_aux:
-            return pred, ModelAux(z0=h0, ht=ht)
+            return pred, ModelAux(z0=h0, ht=ht, gompertz=gompertz)
         return pred

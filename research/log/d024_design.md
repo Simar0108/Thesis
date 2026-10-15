@@ -1,6 +1,6 @@
 # D-024 — Growth-law parameter decoding arm
 
-**Status.** Phase A approved 2026-10-14. Parametric core is Gompertz. Endpoints E1 and E2 are approved as written. The file-level implementation plan at the bottom is **not** approved. No training job has been submitted.
+**Status.** Phase A approved 2026-10-14. Parametric core is Gompertz. Endpoints E1 and E2 are approved as written. The file-level plan below is the implementation: `ode/gompertz_head.py`, a default-off branch in `ode/model.py`, train-stat copy and r/K logs in `ode/training_loop.py`, `ode/train_d024.py`, `scripts/run_d024.sh`, `eval/evaluate_d024.py`. Endpoints stay unmeasured until those jobs finish. Kill date 2026-10-25.
 
 **Date.** 2026-10-14. Approval logged in `research/log/decisions.md` (D-024).
 
@@ -170,9 +170,9 @@ Best-form choice is species-dependent in the growth-curve literature. For cattle
 - The early-overshoot rule fired on zero tracks. A looser rule would count more tracks. The rule was not loosened after seeing the zero.
 - Tray overlap is unchanged: the H1 split is track-disjoint and not tray-disjoint (train∩test = 12 trays, D-021). This arm does not repair that.
 - E1, E2, MAE, seed-band coverage, in-window test MSE, and `z0` cosine are unmeasured. Kill date for unmeasured endpoints is 2026-10-25.
-- The implementation plan below is a proposal. No file under `ode/` or `scripts/` has been edited for it.
+- E1, E2, MAE, coverage, in-window test MSE, z0 cosine, per-job hashes, and NFE trajectories stay unmeasured until the launched jobs finish. An endpoint still unmeasured on 2026-10-25 is reported unmeasured.
 
-## Task 3 — implementation plan (not approved; do not edit yet)
+## Task 3 — implementation (approved with the 2026-10-14 continue)
 
 One existing forward is touched, behind a default-off flag, so every current trainer stays on the locked path. `StableSigmoidalODEFunc`, `hybrid_loss`, the affine freeze, and `normalize_z0` are not edited.
 
