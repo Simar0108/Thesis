@@ -94,6 +94,8 @@ def main() -> None:
                     help="If >0, evaluate and checkpoint EMA weights (Lightning EMAWeightAveraging).")
     p.add_argument("--fixed-horizon-val-every", type=int, default=0,
                     help="If >0, log val_full_horizon_mse every N epochs and select best on it.")
+    p.add_argument("--n-context-frames", type=int, default=3,
+                    help="Context length K. Default 3 is the lock. D-023 uses 9.")
     args = p.parse_args()
 
     git = assert_clean_or_allowed(REPO, args.allow_dirty)
@@ -147,7 +149,10 @@ def main() -> None:
         collate_fn=_collate_variable_length_tracks,
     )
 
-    module = MultiTrackLightning(**H1_HP)
+    hp = dict(H1_HP)
+    hp["n_context_frames"] = int(args.n_context_frames)
+    print(f"[h1_seed] n_context_frames={hp['n_context_frames']}", flush=True)
+    module = MultiTrackLightning(**hp)
 
     if "h1_final_best" in args.run_tag:
         raise SystemExit("REFUSE: will not write under h1_final_best")
@@ -170,6 +175,7 @@ def main() -> None:
                 "ema_decay": args.ema_decay,
                 "fixed_horizon_val_every": args.fixed_horizon_val_every,
                 "ckpt_monitor": monitor,
+                "n_context_frames": int(args.n_context_frames),
             }, allow_val_change=True)
         except Exception as exc:
             print(f"[h1_seed] wandb config skipped: {exc}")

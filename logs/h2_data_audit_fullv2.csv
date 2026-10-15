@@ -1,0 +1,38 @@
+label_id,botanical_name,family,origin,n_records,n_tracks,n_trays,n_ge15,n_valid_track,n_usable,n_valid_frames,n_ga3_minus_tracks,n_ga3_plus_tracks,clears_120_usable,in_draft_loso
+ACHMI,Achillea millefolium,Asteraceae,weed_sown,8953,153,25,122,105,105,8219,153,0,False,False
+AETCY,Aethusa cynapium,Apiaceae,weed_volunteer,110,4,2,4,4,4,110,4,0,False,False
+AGRRE,Elymus repens,Poaceae,weed_sown,4229,177,12,132,148,124,3876,177,0,True,False
+ALOMY,Alopecurus myosuroides,Poaceae,weed_sown,8220,533,11,186,297,163,6342,493,40,True,True
+ARTVU,Artemisia vulgaris,Asteraceae,weed_sown,14495,377,34,281,229,229,12545,377,0,True,True
+CHEAL,Chenopodium album,Amaranthaceae,weed_sown,5811,229,26,172,174,164,5317,191,38,True,True
+CIRAR,Cirsium arvense,Asteraceae,weed_sown,3313,23,16,23,23,23,3313,13,10,False,False
+CONAR,Convolvulus arvensis,Convolvulaceae,weed_sown,7378,47,27,47,47,47,7378,45,2,False,False
+ECHCG,Echinochloa crus-galli,Poaceae,weed_sown,4895,284,25,145,249,139,4501,266,18,True,False
+GALAP,Galium aparine,Rubiaceae,weed_sown,6035,265,38,211,224,201,5620,207,58,True,True
+GASPA,Galinsoga parviflora,Asteraceae,weed_sown,1500,34,18,32,19,19,898,30,4,False,False
+GERMO,Geranium molle,Geraniaceae,weed_volunteer,139,4,4,4,4,4,139,4,0,False,False
+LAMAL,Lamium album,Lamiaceae,weed_sown,9507,156,37,104,101,96,8874,117,39,False,False
+MATCH,Matricaria chamomilla,Asteraceae,weed_sown,4663,115,27,92,78,77,4051,113,2,False,False
+PLAMA,Plantago major,Plantaginaceae,weed_sown,16356,151,45,138,116,116,15345,151,0,False,False
+POAAN,Poa annua,Poaceae,weed_sown,6653,277,11,186,194,169,5887,277,0,True,False
+POLAM,Persicaria amphibia,Polygonaceae,weed_volunteer,2237,55,34,53,22,21,926,33,22,False,False
+POLAV,Polygonum aviculare,Polygonaceae,weed_volunteer,62,2,2,2,2,2,62,2,0,False,False
+POLCO,Fallopia convolvulus,Polygonaceae,weed_sown,431,15,10,13,14,13,424,3,12,False,False
+POROL,Portulaca oleracea,Portulacaceae,weed_sown,12049,95,21,81,72,72,11423,95,0,False,False
+PULDY,Pulicaria dysenterica,Asteraceae,weed_sown,7869,274,22,130,109,109,6341,261,13,False,False
+SOLNI,Solanum nigrum,Solanaceae,weed_sown,6952,290,28,190,190,169,5982,263,27,True,False
+SORFR,Sorghum bicolor cv. KWS Freya,Poaceae,crop_sorghum,10421,139,27,137,137,137,10398,139,0,True,False
+SORHA,Sorghum bicolor cv. KWS Hannibal,Poaceae,crop_sorghum,1668,21,5,21,21,21,1668,21,0,False,False
+SORKM,Sorghum bicolor cv. KWS Merlin,Poaceae,crop_sorghum,1423,17,5,17,17,17,1423,17,0,False,False
+SORKS,Sorghum bicolor cv. KWS Sole,Poaceae,crop_sorghum,1994,21,5,21,21,21,1994,21,0,False,False
+SORRS,Sorghum bicolor cv. RAGT Swingg,Poaceae,crop_sorghum,2096,27,5,26,26,26,2082,27,0,False,False
+SORSA,Sorghum bicolor cv. KWS Sammos,Poaceae,crop_sorghum,4463,59,12,59,59,59,4463,59,0,False,False
+SSYOF,Sisymbrium officinale,Brassicaceae,weed_sown,4057,29,15,28,26,26,3887,19,10,False,False
+STEME,Stellaria media,Caryophyllaceae,weed_sown,6292,205,30,159,158,150,5836,165,40,True,True
+THLAR,Thlaspi arvense,Brassicaceae,weed_sown,5997,103,40,95,95,94,5925,9,94,False,False
+VEROF,Veronica officinalis,Plantaginaceae,weed_sown,12603,138,22,119,82,82,11357,14,124,False,False
+VICVI,Vicia villosa,Fabaceae,weed_volunteer,32,1,1,1,1,1,32,0,1,False,False
+VIOAR,Viola arvensis,Violaceae,weed_sown,4936,174,18,117,114,107,4430,43,131,False,False
+Weed,unidentified weed,unknown,generic_weed,6909,305,139,161,42,37,1558,236,69,False,False
+ZEAKJ,Zea mays cv. KWS Johaninio,Poaceae,crop_maize,3090,75,38,75,75,75,3090,75,0,False,False
+ZEALP,Zea mays cv. Lidea Palladium,Poaceae,crop_maize,2310,194,38,43,192,43,2300,194,0,False,False

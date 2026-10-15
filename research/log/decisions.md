@@ -612,3 +612,137 @@ they inventory it and are not inside the tagged tree.
 `538c2eeb3d4ab6de00e55ee5b0f59952445cd014`.
 `v-thesis-freeze-candidate` left in place at `c563024`; not deleted
 or moved.
+
+---
+
+## D-023 — Context-length sweep, Phase A gate (K=9 opens Phase B)
+
+**Date.** 2026-10-14. Extension arm. H1 lock is not retrained.
+`h1_final_best` was not opened.
+
+**Question.** Probe 1b found no late-phenotype signal in K=3 context.
+Does a longer context lift that ceiling?
+
+**Protocol.** Same Step-15 probes as D-019 (`eval/probe_context_k.py`):
+first K frames of z-scored `[σ_w, σ_h, Δt]`, early-window track ID
+(logreg and MLP, 70/30 inside the first 20%), late phenotype (final
+size and t_norm of max size step; ridge and MLP) on the official
+70/15/15 split. Tracks with fewer than K+15 frames would have been
+dropped. None were: the 100-track set is 29–214 frames (median 71),
+so every K keeps 70/15/15. Unfiltered K=3 reproduced the D-019
+early-window test (logreg 0.050, MLP 0.118, n_test=440) and the ridge
+val R² values (−1.584 final size, −0.538 t_max).
+
+**Gate, unchanged.** Phase B only if some K has late-phenotype val
+R² ≥ 0.20, or early-window track-ID test accuracy ≥ 0.20. The track-ID
+number is the better of the two Step-15 classifiers. In-sample
+accuracy is not the test.
+
+| K | Usable (tr/va/te) | Excluded | Early-window test logreg / MLP | Best val R² | Gate |
+|---|---|---|---|---|---|
+| 3 | 70/15/15 | 0 | 0.050 / 0.118 | −0.538 | no |
+| 6 | 70/15/15 | 0 | 0.062 / 0.199 | −0.720 | no |
+| 9 | 70/15/15 | 0 | 0.102 / **0.297** | −0.511 | **yes, track ID** |
+
+Late phenotype stays below zero at every K. The ceiling on final size
+and growth timing did not lift. K=9 clears the track-ID bar on the
+MLP only (0.297 ≥ 0.20). K=6 MLP test is 0.199, under the bar.
+**Phase B is K=9.**
+
+### Reporting addendum (no gate changes)
+
+In Phase B receipts, report alongside the pre-registered metrics:
+
+(a) test MAE per seed (scale-interpretable companion to MSE),
+
+(b) seed-ensemble interval coverage: fraction of held-out observations
+within the cross-seed min/max predictive band.
+
+These are descriptive only. All pass/fail logic remains as originally
+specified. For this arm that is the 3-seed mean in-window test MSE
+inside the LSTM band [0.194, 0.246]. z0 cosine is reported and is not
+a gate. The same addendum is in `research/log/d024_design.md`; D-024's
+E1/E2 bars are not changed.
+
+**Phase B launch.** Stab recipe, `n_context_frames=9` only. Checkpoints
+`checkpoints/h1bctxK/seed{0,1,2}/`. Jobs 29959243, 29959244, 29959245.
+Eval job 29959246 waits on all three and writes
+`figures/encoder_probes/d023/phaseb.json`. Numbers are not in this
+entry until that file exists.
+
+**Not verified.** Phase B test MSE, test MAE, ensemble coverage, z0
+cosine, `train_dz_dt_size_std`, acceleration ratio, and per-track r/K
+variance. `h1_final_best` SHA256 was not recomputed. Tray overlap is
+unchanged.
+
+---
+
+## D-024 — Gompertz parameter-decoding arm (Phase A approved)
+
+**Date.** 2026-10-14. Phase B code and launch are not approved.
+`h1_final_best` was not opened. SHA256 remains
+`2498d033ea02e2df1e312a58179226b649a9d3d5c7143b2d040fc9341ef86222`.
+
+**Phase A.** Offline fits of Verhulst, Gompertz, the Yin et al. 2003
+beta-sigmoid, and the Liu et al. 2018 NSG on all 100 H1 tracks, both
+size channels. Script: `eval/fit_growth_curves_d024.py`. Table:
+`figures/d024/curve_fits.csv`. Summary: `figures/d024/summary.json`.
+Design: `research/log/d024_design.md`.
+
+Selection is median prefix-60 tail MSE, not in-sample R² (Thomas, Yen
+& Vesk 2019: best-fitting is rarely best-predicting).
+
+| Form | Median in-sample R² | Median tail MSE (px²) | Best tail (of 200) |
+|---|---|---|---|
+| Verhulst | 0.965 | 3577 | 50 |
+| NSG | 0.963 | 4932 | 5 |
+| Gompertz | 0.961 | **1533** | **104** |
+| Beta-sigmoid | 0.956 | 2611 | 41 |
+
+The two rankings disagree on 150/200 series. **Core = Gompertz**, a
+three-parameter sigmoid with an explicit upper bound `K`.
+
+**K is not identified in-window.** Median `K / y_max = 9.7`. About 48%
+of Gompertz fits sit on the 12× ceiling (0.475 of series; 0.48 on
+`σ_w`, 0.47 on `σ_h`). An E2 failure on `K` is pre-attributed to that
+window non-identifiability. The Spearman bar stays `> 0.5`. `K` is not
+dropped from the head after the correlation is seen.
+
+**Phase B approval (2026-10-14).** Endpoints, unchanged:
+
+- **E1.** 3-seed mean prefix-60 tail test MSE `< 1.869` (lock ODE).
+  LSTM tail mean 1.014 (D-012) is a stretch comparison, reporting
+  only. The bar stays 1.869.
+- **E2.** Spearman `> 0.5` on `r` and on `K`, both channels, decoded
+  from the in-window seeds against the full-series offline Gompertz
+  fits, all successfully fit tracks. Test-only Spearman (`n = 15`) is
+  reported and is not the gate.
+
+The 2×2 outcome matrix is pre-registered in `d024_design.md`. E2 is
+also a probe of D-019: the head reads collapsed `z0` (cosine ~0.996
+on the lock, 0.964 on stab seed 0). E2 passing means that residual
+variance still carries a decodable per-track signature.
+
+Reporting only, no gate change: test MAE per seed, and the fraction of
+held-out observations inside the 3-seed min/max band. In-window test
+MSE and `z0` cosine are reported the same way.
+
+**Paper note.** NSG (Liu et al. 2018, R² > 0.98 on biomass of eight
+crops) ranks last on ACHMI canopy tails (median tail MSE 4932 px²,
+`K / y_max` about 0.98). In-sample fitting success does not transfer
+to partial-window forecasting.
+
+**H2 note for D-020. No action.** Best growth form is
+species-dependent. For cattle weight, Gompertz or von Bertalanffy is
+preferred for some genotypes and the logistic for others. If H2 finds
+Gompertz failing on a species’ morphology, the next comparators are
+von Bertalanffy and Richards. If interpretability is the bottleneck,
+use the Tjørve & Tjørve (2017, PLoS ONE 12:e0178691)
+reparameterization, where each Gompertz parameter controls one curve
+characteristic. D-020 stays unwritten.
+
+**Not started.** No `ode/` or `scripts/` edit for this arm. No
+`checkpoints/h1_d024_seed*`. E1, E2, MAE, coverage, in-window MSE, and
+`z0` cosine are unmeasured. Kill date 2026-10-25: an endpoint still
+unmeasured on that date is reported unmeasured. The file plan in
+`d024_design.md` waits for a separate go before any edit.
