@@ -10,10 +10,10 @@ conda activate venv
 PYTHON="${CONDA_PREFIX}/bin/python"
 export PYTHONPATH="${REPO_ROOT}"
 export MPLBACKEND=Agg
-export CUDA_VISIBLE_DEVICES=""
 
 echo "[d024] preflight smoke"
-"${PYTHON}" -m ode.smoke_d024
+CUDA_VISIBLE_DEVICES="" "${PYTHON}" -m ode.smoke_d024
 echo "[d024] smoke passed; submitting"
+unset CUDA_VISIBLE_DEVICES
 export D024_PREFLIGHT=ok
 exec sbatch --export=ALL,D024_PREFLIGHT=ok "${REPO_ROOT}/scripts/sbatch_d024.sh" "$@"
