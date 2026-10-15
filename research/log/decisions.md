@@ -746,3 +746,37 @@ characteristic. D-020 stays unwritten.
 `z0` cosine are unmeasured. Kill date 2026-10-25: an endpoint still
 unmeasured on that date is reported unmeasured. The file plan in
 `d024_design.md` waits for a separate go before any edit.
+
+---
+
+## D-024 addendum — sanity-check failure (2026-10-15)
+
+**Failed jobs.** All six Phase B submissions exited before epoch 0.
+No `best.ckpt`, no `COMPLETE`, no `NFE_PAUSE`. `h1_final_best` and
+`h1_stab_seed*` were not written. Every job logged
+`git_hash=abeca8c56fee38ed7b873646972389276bf3b499` and `dirty=False`.
+
+| Job | Protocol | Seed | Exit |
+|---|---|---|---|
+| 29959992 | in-window | 0 | FAILED 1:0 |
+| 29959995 | in-window | 1 | FAILED 1:0 |
+| 29959996 | in-window | 2 | FAILED 1:0 |
+| 29959999 | prefix-60 | 0 | FAILED 1:0 |
+| 29960030 | prefix-60 | 1 | FAILED 1:0 |
+| 29960062 | prefix-60 | 2 | FAILED 1:0 |
+
+**Root cause.** `set_sigma_stats` was called from `on_fit_start`.
+Lightning runs the sanity validation inside `_run_sanity_check` before
+the fit loop calls that hook. The first validation step entered the
+Gompertz branch and raised `RuntimeError: gompertz_readout requires
+train-only sigma stats via set_sigma_stats`. The guard caught a real
+ordering bug.
+
+**Fix.** Train-only σ mean and std are copied in `ode/train_d024.py`
+immediately after `MultiTrackLightning` is constructed, from the fitted
+train transformer, before `trainer.fit`. The `on_fit_start` copy is
+removed. The RuntimeError in the Gompertz branch stays. `scripts/run_d024.sh`
+runs `python -m ode.smoke_d024` and only then submits
+`scripts/sbatch_d024.sh`. Recipe, thresholds, `NFEBudgetCallback`, and
+the E1/E2 bars are unchanged. E1 and E2 are still unmeasured. Kill date
+2026-10-25 stands.

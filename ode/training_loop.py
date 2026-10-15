@@ -452,22 +452,6 @@ class LatentODELightning(L.LightningModule):
         self._last_pred = pred
         return total_loss, logs, batch_size
 
-    def on_fit_start(self) -> None:
-        if not getattr(self.model, "gompertz_readout", False):
-            return
-        dm = getattr(self.trainer, "datamodule", None)
-        transformer = getattr(dm, "_transformer", None) if dm is not None else None
-        if transformer is None or not getattr(transformer, "_fitted", False):
-            raise RuntimeError(
-                "gompertz_readout requires a fitted train-only GaussianStateTransformer"
-            )
-        self.model.set_sigma_stats(
-            transformer._mean_sigma_w,
-            transformer._std_sigma_w,
-            transformer._mean_sigma_h,
-            transformer._std_sigma_h,
-        )
-
     def on_train_epoch_start(self) -> None:
         if self.freeze_affine_epochs > 0 and self.current_epoch == self.freeze_affine_epochs:
             scale = getattr(self.model, "output_scale", None)

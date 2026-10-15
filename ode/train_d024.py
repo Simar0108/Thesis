@@ -41,6 +41,23 @@ REPO = Path(__file__).resolve().parent.parent
 KILL_DATE = "2026-10-25"
 
 
+def bind_train_sigma_stats(module, transformer) -> None:
+    """Copy train-only σ mean/std onto the model before any validation step.
+
+    Lightning runs sanity validation before ``on_fit_start``, so this has to
+    happen at construction. The Gompertz branch still refuses to run if the
+    buffers were never set.
+    """
+    if not getattr(transformer, "_fitted", False):
+        raise RuntimeError("train sigma stats require a fitted GaussianStateTransformer")
+    module.model.set_sigma_stats(
+        transformer._mean_sigma_w,
+        transformer._std_sigma_w,
+        transformer._mean_sigma_h,
+        transformer._std_sigma_h,
+    )
+
+
 def _refuse_lock_paths(run_tag: str, out_dir: Path) -> None:
     text = f"{run_tag} {out_dir}"
     if "h1_final_best" in text:
@@ -174,6 +191,7 @@ def main() -> None:
     })
 
     module = MultiTrackLightning(**hp)
+    bind_train_sigma_stats(module, dm.transformer)
     monitor = "val_full_horizon_mse"
     loggers: list = [CSVLogger(save_dir=str(out_dir), name="csv")]
     if args.wandb:
