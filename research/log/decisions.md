@@ -904,3 +904,19 @@ D-023 starvation rejection, D-024 decoder-side confirmation) is in
 both conclusion documents. Confirmed mechanism: objective
 indifference. Per-track interpretability is unreachable from z0 under
 a reconstruction objective.
+
+---
+
+## Data-quality exclusion — VICVI tray 119901 (2026-10-21)
+
+One VICVI track, tray `119901`, 32/32 frames. Every filename is
+`VEROF`-named. The length-only audit had already flagged this track
+as the single VICVI foreign-tray record. Post-extraction confirmation
+is `logs/h2_foreign_trays.csv` and `logs/h2_data_audit_fullv2.md`.
+
+**Excluded from all H2 analysis**, as a mislabeled volunteer tray.
+The inclusion bar does not save it: VICVI has 1 usable track
+(`valid_track` and ≥15 frames), which is below ≥120. The exclusion
+stands even if that bar is later revisited. VEROF's own table is
+unchanged by this exclusion (0 foreign frames, 82 usable, also below
+the bar). No training.
