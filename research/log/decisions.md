@@ -811,3 +811,96 @@ runs `python -m ode.smoke_d024` and only then submits
 `scripts/sbatch_d024.sh`. Recipe, thresholds, `NFEBudgetCallback`, and
 the E1/E2 bars are unchanged. E1 and E2 are still unmeasured. Kill date
 2026-10-25 stands.
+
+---
+
+## D-023 closed — gate failed (2026-10-21)
+
+The "numbers are not in this entry" line in the Phase B launch
+paragraph is superseded by this close-out. Thresholds are unchanged.
+`h1_final_best` was not opened.
+
+**Gate failed.** 3-seed mean in-window test MSE **0.334** (0.33355)
+against the LSTM band [0.194, 0.246]. Seed 0 alone is 0.198, inside
+the band. Seeds 1 and 2 are 0.379 and 0.424. Late-phenotype val R²
+stays negative at K=3, K=6, and K=9. The mechanism finding stands:
+K=9 raises early-window track ID from 0.118 to 0.297, and the trained
+model still has z0 cosine 0.958 / 0.951 / 0.937. Identity in the
+frames is not an outcome of the reconstruction loss.
+
+Reporting only: test MAE 0.280 / 0.369 / 0.395. Seed-band coverage
+0.288 (508 / 1766). Eval-time `train_dz_dt_size_std` 0.00413 / 0.00120
+/ 0.00324. Acceleration ratio 0.887 / 0.951 / 0.936. Per-track r std
+0.0118 / 0.00418 / 0.00421. Per-track K std ≤ 0.00061.
+
+**Jobs.** First wave 29959243, 29959244, 29959245 failed, and eval
+29959246 was cancelled (launcher addendum above). Successful resubmit,
+commit `d595adea892b01ff9b14cd5291c6de543a152fc5`, dirty false:
+29978268, 29978269, 29978270 (seeds 0, 1, 2, `n_context_frames=9`).
+Eval 29978271.
+
+**Artifacts.** `figures/encoder_probes/d023/phaseb.json`,
+`figures/encoder_probes/d023/probe_k.json`,
+`checkpoints/h1bctxK/seed{0,1,2}/best.ckpt`. Conclusion:
+`research/conclusions/contextceiling.md`. The K=6 MLP test stored in
+`probe_k.json` is 0.2045. The Phase A table above records 0.199 and
+authorized K=9 only. K=6 was not trained.
+
+---
+
+## D-024 closed — E1 and E2 failed, arm closed (2026-10-21)
+
+The "Not started" paragraph in the 2026-10-14 entry, and the "E1 and
+E2 are still unmeasured" line in the sanity-check addendum, are
+superseded by this close-out. The E1 bar stays 1.869. The E2 bar stays
+Spearman `> 0.5`. `h1_final_best` was not opened.
+
+**Outcome cell: arm closed.** E1 failed and E2 failed.
+
+- **E1.** Prefix-60 tail test MSE 2.394 / 2.402 / 2.398, mean
+  **2.398**, against 1.869. Tail MAE 1.383 / 1.386 / 1.384.
+- **E2.** All-track Spearman (`n = 100`), seeds 0 / 1 / 2: r width
+  0.013 / −0.098 / −0.012; K width −0.118 / 0.015 / 0.014; r height
+  0.162 / 0.132 / 0.077; K height 0.058 / 0.047 / −0.039. Means
+  −0.032 / −0.030 / 0.124 / 0.022. Seed 2 is scored and does not move
+  the means. Test-only `n = 15` is under 0.5 on every channel
+  (largest 0.464) and is not the gate.
+
+**Mechanism.** The Gompertz head stayed in the softplus
+initialization. Epoch-399 in-window K mean is 0.810 / 0.713 / 0.696
+px/4 (epoch 0 was 0.756 / 0.679 / 0.673) against an offline median K
+of 1302 px/4. r/day is 13.4 / 14.1 / 14.4 against an offline median
+near 0.028. Acceleration ratio moved from ~0.004 at epoch 0 to
+0.73–0.79 at epoch 399 while K stayed under 1 px/4, so the zero-init
+residual supplied the size path. `train_dz_dt_size_std` at epoch 399
+is 0.00514 / 0.00378 / 0.01144. Val track MSE 0.592 / 0.615 / 0.625.
+NFE peaks 70 / 94 / 82. No `NFE_PAUSE`.
+
+Reporting only: in-window test MSE 0.829 / 0.862 / 0.882. z0 cosine
+mean 0.884 / 0.781 / 0.827 (medians 0.944 / 0.885 / 0.922). 3-seed
+min/max coverage of the prefix-60 tail is 0.0. Median offline
+`K / y_max` is 9.67, and 0.475 of Gompertz fits sit on the 12×
+ceiling. That precondition stands. The head never varied K across
+tracks (K std 0.029 / 0.053 / 0.033).
+
+**Jobs.** First wave 29959992, 29959995, 29959996, 29959999, 29960030,
+29960062 failed in sanity validation (addendum above), commit
+`abeca8c`. Successful resubmit, commit
+`d595adea892b01ff9b14cd5291c6de543a152fc5`, dirty false: in-window
+29978232, 29978235, 29978236 (seeds 0, 1, 2); prefix-60 29978237,
+29978238, 29978261 (seeds 0, 1, 2).
+
+**Artifacts.** `figures/d024/phaseb.json`,
+`figures/d024/curve_fits.csv`, `figures/d024/summary.json`,
+`checkpoints/h1_d024_seed{0,1,2}/best.ckpt`,
+`checkpoints/h1_d024_seed{0,1,2}_extrap60/best.ckpt`. Conclusion:
+`research/conclusions/growth_lawdecoding.md`. Design:
+`research/log/d024_design.md`.
+
+The forward pointer is species-level parameters in H2. D-020 stays
+unwritten. No H2 training. Kill date 2026-10-25 is unchanged and is
+not a new measurement. The three-arm chain (D-019 shortcut rejection,
+D-023 starvation rejection, D-024 decoder-side confirmation) is in
+both conclusion documents. Confirmed mechanism: objective
+indifference. Per-track interpretability is unreachable from z0 under
+a reconstruction objective.
