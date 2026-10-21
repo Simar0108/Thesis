@@ -917,6 +917,11 @@ is `logs/h2_foreign_trays.csv` and `logs/h2_data_audit_fullv2.md`.
 **Excluded from all H2 analysis**, as a mislabeled volunteer tray.
 The inclusion bar does not save it: VICVI has 1 usable track
 (`valid_track` and ≥15 frames), which is below ≥120. The exclusion
-stands even if that bar is later revisited. VEROF's own table is
-unchanged by this exclusion (0 foreign frames, 82 usable, also below
-the bar). No training.
+stands even if that bar is later revisited. Dropping tray 119901
+leaves 0 VICVI tracks. VEROF's own table is unchanged by this
+exclusion (0 foreign frames, 82 usable, also below the bar). No
+training.
+
+**D-020 file.** `research/log/d020design.md` is written and is not
+approved for launch. Pooled-K sensitivity is
+`logs/h2_gompertzsensitivity.md`. No `sbatch`. No H2 checkpoint.
