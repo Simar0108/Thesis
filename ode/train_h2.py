@@ -47,6 +47,11 @@ SPECIES_INDEX = {name: i for i, name in enumerate(INCLUDED)}
 FORBIDDEN = (
     "h1_final_best", "h1_stab_seed", "h1bctxK", "h1_d024", "h1bctx",
 )
+KEEP_COLUMNS = (
+    "track_id", "label_id", "tray_id", "timestamp", "centroid_x", "centroid_y",
+    "width", "height", "xmax", "ymax", "time_since_germination_hours",
+    "edge_density", "greenness", "valid_track",
+)
 
 
 def load_frames(holdout: str) -> dict[str, pd.DataFrame]:
@@ -61,17 +66,16 @@ def load_frames(holdout: str) -> dict[str, pd.DataFrame]:
         path = REPO / "data" / "h2_extract" / f"{name}.parquet"
         if not path.is_file():
             raise FileNotFoundError(path)
-        df = pd.read_parquet(path)
-        if "label_id" in df.columns:
-            bad = set(df["label_id"].astype(str).unique()) - {name}
-            if bad:
-                raise SystemExit(f"REFUSE: {name} parquet labels {bad}")
-        df = df.copy()
+        df = pd.read_parquet(path, columns=list(KEEP_COLUMNS))
+        bad = set(df["label_id"].astype(str).unique()) - {name}
+        if bad:
+            raise SystemExit(f"REFUSE: {name} parquet labels {bad}")
         df["species"] = name
         df["species_index"] = SPECIES_INDEX[name]
         df["tray_id"] = df["tray_id"].astype(int)
         frames.append(df)
     df = pd.concat(frames, ignore_index=True)
+    del frames
     if df["track_id"].nunique() != len(df.groupby(["species", "track_id"])):
         raise SystemExit("REFUSE: track_id collision across species")
     if "valid_track" in df.columns:
@@ -130,6 +134,21 @@ def main() -> None:
         f"git={git['git_hash'][:12]} dirty={git['git_dirty']}",
         flush=True,
     )
+    if args.smoke:
+        # Login-node check only. The GPU job still fits the full train split.
+        picked = []
+        for name in ("GALAP", "ALOMY"):
+            ids = train_df.loc[train_df["species"] == name, "track_id"].unique()[:2]
+            part = train_df[train_df["track_id"].isin(ids)].copy()
+            part = part.groupby("track_id", group_keys=False).head(20)
+            picked.append(part)
+        train_df = pd.concat(picked, ignore_index=True)
+        val_df = train_df
+        print(
+            f"[h2] smoke subset tracks={train_df['track_id'].nunique()} "
+            f"rows={len(train_df)}",
+            flush=True,
+        )
 
     out_dir = REPO / "checkpoints" / "h2" / f"loso_{args.holdout}" / f"seed{args.seed}"
     rendered = str(out_dir)
