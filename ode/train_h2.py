@@ -123,30 +123,37 @@ def main() -> None:
 
     git = assert_clean_or_allowed(REPO, allow_dirty=False)
     L.seed_everything(args.seed, workers=True)
-    frames = load_frames(args.holdout)
-    train_df, val_df = frames["train"], frames["val"]
-    print(
-        f"[h2] holdout={args.holdout} seed={args.seed} "
-        f"train_tracks={train_df['track_id'].nunique()} "
-        f"val_tracks={val_df['track_id'].nunique()} "
-        f"test_tracks={frames['test']['track_id'].nunique()} "
-        f"heldout_tracks={frames['heldout']['track_id'].nunique()} "
-        f"git={git['git_hash'][:12]} dirty={git['git_dirty']}",
-        flush=True,
-    )
     if args.smoke:
-        # Login-node check only. The GPU job still fits the full train split.
+        # Full-table load is the GPU job's job. The login node is killed
+        # if this process reads every species after torch is imported.
         picked = []
         for name in ("GALAP", "ALOMY"):
-            ids = train_df.loc[train_df["species"] == name, "track_id"].unique()[:2]
-            part = train_df[train_df["track_id"].isin(ids)].copy()
-            part = part.groupby("track_id", group_keys=False).head(20)
+            path = REPO / "data" / "h2_extract" / f"{name}.parquet"
+            raw = pd.read_parquet(path, columns=list(KEEP_COLUMNS))
+            raw = raw[raw["valid_track"]].copy()
+            ids = raw["track_id"].drop_duplicates().head(2)
+            part = raw[raw["track_id"].isin(ids)].groupby("track_id", group_keys=False).head(20)
+            part["species"] = name
+            part["species_index"] = SPECIES_INDEX[name]
             picked.append(part)
         train_df = pd.concat(picked, ignore_index=True)
         val_df = train_df
         print(
-            f"[h2] smoke subset tracks={train_df['track_id'].nunique()} "
-            f"rows={len(train_df)}",
+            f"[h2] smoke holdout={args.holdout} seed={args.seed} "
+            f"tracks={train_df['track_id'].nunique()} rows={len(train_df)} "
+            f"git={git['git_hash'][:12]} dirty={git['git_dirty']}",
+            flush=True,
+        )
+    else:
+        frames = load_frames(args.holdout)
+        train_df, val_df = frames["train"], frames["val"]
+        print(
+            f"[h2] holdout={args.holdout} seed={args.seed} "
+            f"train_tracks={train_df['track_id'].nunique()} "
+            f"val_tracks={val_df['track_id'].nunique()} "
+            f"test_tracks={frames['test']['track_id'].nunique()} "
+            f"heldout_tracks={frames['heldout']['track_id'].nunique()} "
+            f"git={git['git_hash'][:12]} dirty={git['git_dirty']}",
             flush=True,
         )
 
