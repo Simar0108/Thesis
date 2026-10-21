@@ -96,9 +96,14 @@ class PlantTrackStateDataset(Dataset):
 
         states_5d, t_absolute, color_mask = self.transformer.transform_track_5d(track_df)
 
-        return {
+        item = {
             "states_5d":  torch.from_numpy(states_5d).float(),   # (T, 5)
             "t_absolute": torch.from_numpy(t_absolute).float(),  # (T,)
             "color_mask": torch.from_numpy(color_mask),          # (T,) bool
             "track_id":   torch.tensor(track_id, dtype=torch.long),
         }
+        if "species_index" in track_df.columns:
+            item["species_index"] = torch.tensor(
+                int(track_df["species_index"].iloc[0]), dtype=torch.long,
+            )
+        return item

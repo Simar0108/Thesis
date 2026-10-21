@@ -1,7 +1,9 @@
 # D-020 — H2 design basis
 
-**Status.** Written 2026-10-21 for approval. Not approved for launch.
-No training, no `sbatch`, no checkpoint under `checkpoints/h2/`.
+**Status.** Approved 2026-10-21 for launch, with the two limitations
+in the Limitations section. The prior status line on this file was
+"Not approved for launch." That gate is now open. Checkpoints go
+under `checkpoints/h2/` only.
 `h1_final_best` and `checkpoints/h1_stab_seed*` stay read-only.
 SHA256 of `h1_final_best` remains
 `2498d033ea02e2df1e312a58179226b649a9d3d5c7143b2d040fc9341ef86222`.
@@ -168,4 +170,26 @@ full-path interpreter, `TMPDIR=/tmp`, W&B under the repo `wandb/`
 tree). A long queue keeps the heartbeat in
 `scripts/run_queue.sh`.
 
-STOP. Approval of this file is required before any H2 training.
+## Limitations
+
+Two facts are part of the approved design, not defects to retune
+after jobs start.
+
+1. Tray `121807` is a stated shared-train exception. The tray holds
+   6 usable tracks: SORFR 5 and GALAP 1. Both species proposed the
+   same tray, and the inherited split keeps all 6 tracks in train.
+   The tray is not cut in half.
+
+2. ALOMY-plus and ECHCG-plus are train-only strata. ALOMY-plus is 8
+   tracks, all train. ECHCG-plus is 13 tracks, all train. Neither
+   stratum has a val tray or a test tray, so a GA3+ error for those
+   two species is not estimable from a held-out tray. Digit 4 of
+   `tray_id` remains an inference.
+
+## Seeds
+
+Five seeds, 0 through 4, one seed per `sbatch`, matching the H1 lock.
+Five LOSO holdouts give 25 jobs. Prefix-60 is not part of this launch.
+The tail protocol is scored only if a later run trains it.
+
+Launch follows this file. Do not retune thresholds after jobs start.

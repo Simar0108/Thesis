@@ -444,6 +444,9 @@ class LatentODE(nn.Module):
         use_track_embed: bool = False,
         track_embed_dim: int = 16,
         gompertz_readout: bool = False,
+        species_gompertz: bool = False,
+        n_species: int = 10,
+        species_embed_dim: int = 16,
     ) -> None:
         super().__init__()
         self.solver = solver
@@ -492,10 +495,20 @@ class LatentODE(nn.Module):
             self.output_scale = None
             self.output_bias = None
         self.gompertz_readout = bool(gompertz_readout)
-        if self.gompertz_readout:
+        self.species_gompertz = bool(species_gompertz)
+        self.species_embedding = None
+        self.species_law = None
+        if self.species_gompertz:
+            self.species_embedding = TrackEmbedding(
+                latent_dim, embed_dim=species_embed_dim, num_embeddings=int(n_species),
+            )
+            self.species_law = nn.Embedding(int(n_species), 6)
+            nn.init.zeros_(self.species_law.weight)
+        if self.gompertz_readout or self.species_gompertz:
             from ode.gompertz_head import GompertzHead, SizeResidualMLP
 
-            self.gompertz_head = GompertzHead(latent_dim)
+            if self.gompertz_readout:
+                self.gompertz_head = GompertzHead(latent_dim)
             self.size_residual = SizeResidualMLP(latent_dim)
             self.register_buffer("sigma_mean", torch.zeros(2))
             self.register_buffer("sigma_std", torch.ones(2))
@@ -505,30 +518,38 @@ class LatentODE(nn.Module):
         self, mean_w: float, std_w: float, mean_h: float, std_h: float,
     ) -> None:
         """Train-only σ mean/std. Val and test must not refit these."""
-        if not self.gompertz_readout:
-            raise RuntimeError("set_sigma_stats requires gompertz_readout")
+        if not (self.gompertz_readout or self.species_gompertz):
+            raise RuntimeError("set_sigma_stats requires gompertz_readout or species_gompertz")
         mean = torch.tensor([float(mean_w), float(mean_h)], dtype=self.sigma_mean.dtype)
         std = torch.tensor([float(std_w), float(std_h)], dtype=self.sigma_std.dtype)
         self.sigma_mean.copy_(mean)
         self.sigma_std.copy_(std.clamp(min=1e-8))
         self.sigma_stats_ready.fill_(1.0)
 
-    def _gompertz_size(
+    def species_law_params(self, species_index: torch.Tensor) -> torch.Tensor:
+        import torch.nn.functional as F
+
+        raw = self.species_law(species_index.long().reshape(-1))
+        return torch.stack([
+            F.softplus(raw[:, 0]), F.softplus(raw[:, 1]), raw[:, 2],
+            F.softplus(raw[:, 3]), F.softplus(raw[:, 4]), raw[:, 5],
+        ], dim=-1)
+
+    def _paint_gompertz(
         self,
         pred: torch.Tensor,
-        z0: torch.Tensor,
+        params: torch.Tensor,
         ht: torch.Tensor,
         t_norm: torch.Tensor,
         t: torch.Tensor,
         t_hours: Optional[torch.Tensor],
-    ) -> tuple[torch.Tensor, torch.Tensor]:
+    ) -> torch.Tensor:
         from ode.gompertz_head import gompertz_curve
 
         if float(self.sigma_stats_ready.item()) < 0.5:
             raise RuntimeError(
-                "gompertz_readout requires train-only sigma stats via set_sigma_stats"
+                "gompertz size requires train-only sigma stats via set_sigma_stats"
             )
-        params = self.gompertz_head(z0)
         batch = pred.shape[1]
         if t_hours is None:
             hours = t.reshape(-1).unsqueeze(0).expand(batch, -1)
@@ -545,7 +566,19 @@ class LatentODE(nn.Module):
         residual = self.size_residual(ht, t_norm)
         pred = pred.clone()
         pred[:, :, 2:4] = z + residual
-        return pred, params
+        return pred
+
+    def _gompertz_size(
+        self,
+        pred: torch.Tensor,
+        z0: torch.Tensor,
+        ht: torch.Tensor,
+        t_norm: torch.Tensor,
+        t: torch.Tensor,
+        t_hours: Optional[torch.Tensor],
+    ) -> tuple[torch.Tensor, torch.Tensor]:
+        params = self.gompertz_head(z0)
+        return self._paint_gompertz(pred, params, ht, t_norm, t, t_hours), params
 
     def forward(
         self,
@@ -554,6 +587,7 @@ class LatentODE(nn.Module):
         return_aux: bool = False,
         track_ids: Optional[torch.Tensor] = None,
         t_hours: Optional[torch.Tensor] = None,
+        species_index: Optional[torch.Tensor] = None,
     ) -> torch.Tensor | tuple[torch.Tensor, ModelAux]:
         t_span = (t[-1] - t[0]).clamp(min=0.001)
         t_norm = (t - t[0]) / t_span
@@ -565,6 +599,10 @@ class LatentODE(nn.Module):
             if track_ids is None:
                 raise ValueError("use_track_embed=True requires track_ids in forward")
             h0 = self.track_embedding(h0, track_ids)
+        if self.species_embedding is not None:
+            if species_index is None:
+                raise ValueError("species_gompertz requires species_index in forward")
+            h0 = self.species_embedding(h0, species_index)
         lag_head = getattr(self, "lag_head", None)
         if lag_head is not None:
             t_lag, tau = lag_head(h0)
@@ -586,6 +624,11 @@ class LatentODE(nn.Module):
         gompertz = None
         if self.gompertz_readout:
             pred, gompertz = self._gompertz_size(pred, z0_head, ht, t_norm, t, t_hours)
+        elif self.species_gompertz:
+            if species_index is None:
+                raise ValueError("species_gompertz requires species_index in forward")
+            gompertz = self.species_law_params(species_index)
+            pred = self._paint_gompertz(pred, gompertz, ht, t_norm, t, t_hours)
         if return_aux:
             return pred, ModelAux(z0=h0, ht=ht, gompertz=gompertz)
         return pred

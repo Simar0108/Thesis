@@ -214,6 +214,9 @@ class LatentODELightning(L.LightningModule):
         use_track_embed: bool = False,
         track_embed_dim: int = 16,
         gompertz_readout: bool = False,
+        species_gompertz: bool = False,
+        n_species: int = 10,
+        species_embed_dim: int = 16,
         **kwargs,
     ) -> None:
         super().__init__()
@@ -267,6 +270,9 @@ class LatentODELightning(L.LightningModule):
             use_track_embed=use_track_embed,
             track_embed_dim=track_embed_dim,
             gompertz_readout=gompertz_readout,
+            species_gompertz=species_gompertz,
+            n_species=n_species,
+            species_embed_dim=species_embed_dim,
         )
         self._last_aux = None
         self._last_pred = None
@@ -318,9 +324,17 @@ class LatentODELightning(L.LightningModule):
             t_abs = t_absolute[0]
         else:
             t_abs = t_absolute
+        species_index = batch.get("species_index")
+        if species_index is not None and species_index.dim() == 0:
+            species_index = species_index.unsqueeze(0)
+        need_hours = bool(
+            getattr(self.model, "gompertz_readout", False)
+            or getattr(self.model, "species_gompertz", False)
+        )
         pred, aux = self.model(
             states_5d, t_abs, return_aux=True, track_ids=batch.get("track_ids"),
-            t_hours=t_absolute if getattr(self.model, "gompertz_readout", False) else None,
+            t_hours=t_absolute if need_hours else None,
+            species_index=species_index,
         )
         pred = pred.permute(1, 0, 2)
         horizon_frac = self._get_horizon_fraction()
@@ -448,6 +462,17 @@ class LatentODELightning(L.LightningModule):
                 logs[f"{prefix}_track_mse_max"] = track_mse.max()
         if getattr(self.model, "output_scale", None) is not None:
             logs["decoder/size_scale_0"] = self.model.output_scale[2].detach()
+        if getattr(self.model, "species_gompertz", False) and self.model.species_law is not None:
+            with torch.no_grad():
+                idx = torch.arange(
+                    self.model.species_law.num_embeddings, device=pred.device,
+                )
+                params = self.model.species_law_params(idx)
+                logs["species/r_per_day_mean"] = (params[:, 0] * 24.0).mean()
+                logs["species/r_std"] = params[:, 0].std()
+                logs["species/K_mean"] = params[:, [1, 4]].mean()
+                logs["species/K_std"] = params[:, 1].std()
+                logs["species/lam_std"] = params[:, 2].std()
         self._last_aux = aux
         self._last_pred = pred
         return total_loss, logs, batch_size

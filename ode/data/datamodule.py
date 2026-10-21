@@ -293,13 +293,16 @@ def _collate_variable_length_tracks(batch: list[dict]) -> dict[str, torch.Tensor
         [m.float() for m in mask_list], batch_first=True, padding_value=0.0
     ).bool()
 
-    return {
+    out = {
         "states_5d":     states_padded,   # (B, T_max, 5)
         "t_absolute":    t_padded,        # (B, T_max)
         "color_mask":    mask_padded,     # (B, T_max) bool
         "track_lengths": lengths,         # (B,) long
         "track_ids":     track_ids,       # (B,) long
     }
+    if "species_index" in batch[0]:
+        out["species_index"] = torch.stack([item["species_index"] for item in batch])
+    return out
 
 
 # ── Z-Data coverage audit ─────────────────────────────────────────────────────
