@@ -184,8 +184,17 @@ class OverfitLightning(LatentODELightning):
                 t_abs = t_absolute[0]
             else:
                 t_abs = t_absolute
+            species_index = batch.get("species_index")
+            if species_index is not None and species_index.dim() == 0:
+                species_index = species_index.unsqueeze(0)
+            need_hours = bool(
+                getattr(self.model, "gompertz_readout", False)
+                or getattr(self.model, "species_gompertz", False)
+            )
             pred = self.model(
                 states_5d, t_abs, return_aux=False, track_ids=batch.get("track_ids"),
+                t_hours=t_absolute if need_hours else None,
+                species_index=species_index,
             )
             self._val_pred = pred.detach()
             self._val_states_5d = states_5d.detach()

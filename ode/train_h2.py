@@ -220,6 +220,18 @@ def main() -> None:
             raise SystemExit("REFUSE: held-out species law received a gradient")
         if other <= 0:
             raise SystemExit("REFUSE: trained species law received no gradient")
+        # The sanity check also runs this plot forward. It must see the species index.
+        module.eval()
+        with torch.no_grad():
+            module.model(
+                batch["states_5d"],
+                batch["t_absolute"][int(batch["track_lengths"].argmax().item())],
+                return_aux=False,
+                track_ids=batch.get("track_ids"),
+                t_hours=batch["t_absolute"],
+                species_index=batch["species_index"],
+            )
+        print("[h2] smoke validation forward ok", flush=True)
         return
 
     out_dir.mkdir(parents=True, exist_ok=True)
