@@ -925,3 +925,67 @@ training.
 **D-020 file.** `research/log/d020design.md` is written and is not
 approved for launch. Pooled-K sensitivity is
 `logs/h2_gompertzsensitivity.md`. No `sbatch`. No H2 checkpoint.
+
+---
+
+## D-025 — H2 law-init launch failure and provenance (2026-10-23)
+
+D-020's approval is the status line in `research/log/d020design.md`
+(2026-10-21). The "not approved" sentence in the VICVI entry above is
+the pre-approval note.
+
+The scientific bars stay the ones written in `research/log/h2_lawinit.md`
+before the first `sbatch`. This entry records the launch failure and
+the mixed commits. It does not score the wave. Held-out comparison
+waits until all 25 law-init jobs have `best.ckpt` and `COMPLETE`.
+
+**What was pre-registered.** Initialize the nine training species from
+the 24 h pooled Gompertz (`r` per hour, `K` in px/4, Zwietering `λ`).
+Leave the held-out row at zero and frozen. Freeze `size_residual` for
+epochs 0–49. No `K` loss. Pass bar: mean Spearman of network width `r`
+against offline width `r`, trained species only, at least 0.5, and
+five-seed held-out size MSE no higher than the base wave (ARTVU
+0.4308, GALAP 0.4955, CHEAL 0.6699, STEME 0.3265, ALOMY 1.1850).
+
+**Two failure mechanisms, first submission.** Smoke 30323467 passed
+(`K_mean=166.6` px/4, held-out law gradient 0). The 25 training jobs
+30323494–30323518 then split:
+
+1. Jobs that reached `assert_clean` while
+   `research/log/h2_lawinit_receipt.md` was still untracked exited
+   immediately with `REFUSE: dirty or missing git tree`.
+2. Jobs that passed the git check used Lightning's default CSV logger,
+   because `scripts/sbatch_h2_lawinit.sh` at `68a87c6` did not pass
+   `--wandb`. Seven processes reached training and created only
+   `lightning_logs/version_4` and `version_5`, both at 11:46:10. The
+   shared `metrics.csv` rewrite raised `dict contains fields not in
+   fieldnames` at the end of epoch 0.
+
+**Four survivors, still the live seeds for their slots.** They passed
+the git check on `68a87c6` and got past the CSV crash: ARTVU seeds 1,
+2, 4 (30323495, 30323496, 30323498) and GALAP seed 1 (30323500).
+
+**Resubmission.** `94d3071` adds `--wandb` to the law-init batch
+script. The other 21 seeds were resubmitted as 30323655–30323675 and
+logged `dirty=False` on that hash. CHEAL, STEME, and ALOMY are
+entirely on `94d3071`. ARTVU and GALAP are mixed. The job table is
+`research/log/h2_lawinit_receipt.md`.
+
+**Provenance.** `git diff 68a87c6 94d3071` is not training code. It is
+the receipt file plus one batch-script line, `--wandb`. `ode/` is
+unchanged. Because the diff is not logging-only as a file list, the
+ARTVU and GALAP fold means are reported per commit when the
+checkpoints are scored. They are not pooled across `68a87c6` and
+`94d3071`.
+
+**Process change.** Receipts are committed before `sbatch`. H2
+training now refuses to start without `--wandb`, so the CSV fallback
+cannot run again. Rule file: `.cursor/rules/research-ode.mdc`.
+
+Base-wave LOSO numbers and the counterfactual that authorized this
+wave are unchanged: eval job 30323264, counterfactual mean pure size
+drop 0.132 on all 25 seeds. Diagnostics:
+`research/log/h2_losodiagnostic.md`. Positioning:
+`research/conclusions/noveltypositioning.md`. No new training in this
+close-out. The few-shot arm is designed and not run
+(`research/log/h2_fewshot_design.md`).

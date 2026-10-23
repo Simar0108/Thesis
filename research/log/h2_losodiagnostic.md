@@ -1,0 +1,116 @@
+# H2 base-wave diagnostics
+
+**Date.** 2026-10-23. Exploratory. No training. No threshold change.
+Source of the errors: `checkpoints/h2/loso_*/eval.json`, eval job
+30323264. Source of the canopy counts: `data/h2_extract/{EPPO}.parquet`,
+`valid_track` and at least 15 frames, size as bbox/4. GA3 is digit 4
+of `tray_id` (`8` minus, `9` plus), the inference already stated in
+`research/log/d020design.md`. Family names are
+`logs/h2_data_audit_fullv2.csv`.
+
+The law-init checkpoints are not in these tables.
+
+## Coverage is not an uncertainty estimate
+
+Five-seed min/max coverage of held-out size observations:
+
+| Holdout | Coverage | Points | Held-out size MSE | In-distribution test MSE |
+| --- | ---: | ---: | ---: | ---: |
+| ARTVU | 0.0690 | 25090 | 0.4308 | 0.5448 |
+| GALAP | 0.1639 | 10850 | 0.4955 | 0.5027 |
+| CHEAL | 0.0859 | 10382 | 0.6699 | 0.5495 |
+| STEME | 0.2552 | 11528 | 0.3265 | 0.4902 |
+| ALOMY | 0.1463 | 10092 | 1.1850 | 0.5176 |
+
+D-023's analogous band, a different protocol, covered 0.288 of the
+prefix-60 tail (508 / 1766 frame-channel pairs, three ACHMI seeds;
+`research/conclusions/contextceiling.md`). Both numbers are well under
+half the observations.
+
+Within a fold, the five in-distribution test MSEs agree to about
+0.01: ARTVU 0.5405–0.5476, GALAP 0.4997–0.5053, CHEAL 0.5466–0.5501,
+STEME 0.4885–0.4948, ALOMY 0.5152–0.5195. Held-out seeds do not. CHEAL
+seed 4 is 1.1739 against 0.4910–0.6041 for the other CHEAL seeds.
+Agreement across seeds is a statement about the fitted models. It is
+not a prediction interval. A cross-seed ensemble in this model class
+is not an uncertainty estimate.
+
+## STEME
+
+STEME is the only LOSO fold whose held-out size MSE is below its
+in-distribution test on every seed (held-out 0.2936–0.3674, test
+0.4885–0.4948). The in-distribution number is the test trays of the
+other nine species, and those five-seed means sit between 0.490 and
+0.550 in every fold. STEME is also the lowest held-out mean of the
+five species. The note stops there. Matching the held-out set to a
+single-species slice of the in-distribution test was not part of the
+eval file, and this paragraph does not invent that slice.
+
+## Heavy tail
+
+Every fold's mean track MSE sits above its median. Mean-across-seeds
+track MSE, worst five, from `heldout_per_track`:
+
+| Holdout | Median track | Worst five (track, MSE) |
+| --- | ---: | --- |
+| ARTVU | 0.251 | 5499 2.266, 5501 1.845, 5540 1.815, 5271 1.457, 7895 1.427 |
+| GALAP | 0.276 | 7998 2.701, 5827 2.695, 7962 2.343, 7972 2.098, 7969 2.055 |
+| CHEAL | 0.528 | 5677 2.506, 8463 2.154, 8491 2.070, 5611 1.801, 5576 1.620 |
+| STEME | 0.156 | 5133 1.837, 5074 1.736, 5052 1.519, 5077 1.401, 5022 1.143 |
+| ALOMY | 0.584 | 8856 8.097, 6431 6.406, 6436 5.009, 6374 4.717, 8512 4.141 |
+
+All 25 of these track scores are the mean of five seeds, so a single
+seed does not create the list. They do not share a GA3 stratum or a
+frame count. They share an extreme canopy relative to their own
+species. Four folds contain a track whose maximum width is at the top
+of that species (ARTVU 5540, 329 px/4; GALAP 5827, 348; STEME 5052,
+325; ALOMY, all five). Other members of the list are at the small end
+(GALAP 7998, 7962, 7972, and 7969 are 26–45 px/4 maximum width, below
+the 15th percentile of GALAP maxima). ALOMY's five are all the large
+side.
+
+## ALOMY
+
+ALOMY held-out size MSE is above 1.12 on every seed (1.1166, 1.1265,
+1.1584, 1.1666, 1.3572). The in-distribution test of that same fold,
+the other nine species, is 0.5176. The failure shows up when ALOMY is
+the target.
+
+Usable-track summary, same filter as training:
+
+| Species | Family | Tracks | Trays | Median frames | Median of track-median width | Median of track-max width | p90 of track-max width | GA3+ tracks |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| AGRRE | Poaceae | 124 | 12 | 26 | 35.1 | 201.3 | 381.7 | 0 |
+| ALOMY | Poaceae | 163 | 11 | 29 | 25.9 | 158.8 | 304.6 | 8 |
+| ARTVU | Asteraceae | 229 | 34 | 59 | 33.5 | 114.3 | 177.8 | 0 |
+| CHEAL | Amaranthaceae | 164 | 24 | 33 | 36.3 | 114.8 | 159.9 | 38 |
+| ECHCG | Poaceae | 139 | 25 | 24 | 59.0 | 140.5 | 230.1 | 13 |
+| GALAP | Rubiaceae | 201 | 32 | 26 | 40.1 | 131.8 | 238.3 | 48 |
+| POAAN | Poaceae | 169 | 11 | 32 | 20.6 | 87.8 | 192.7 | 0 |
+| SOLNI | Solanaceae | 169 | 27 | 33 | 36.9 | 124.3 | 220.1 | 17 |
+| SORFR | Poaceae | 137 | 27 | 70 | 70.5 | 154.8 | 234.8 | 0 |
+| STEME | Caryophyllaceae | 150 | 24 | 37 | 41.2 | 128.9 | 219.6 | 39 |
+
+Width is px/4. ALOMY's median frame (25.9) is small next to SORFR
+(70.5) and ECHCG (59.0) and close to POAAN (20.6). Its median length,
+29 frames, sits with GALAP, AGRRE, and POAAN, not at the short end
+(ECHCG is 24). Its aspect, median of track-median width over height,
+is 0.92. The other nine sit between 0.92 and 1.13. Aspect does not
+separate it.
+
+The worst five ALOMY tracks are GA3−, trays 101810, 101802 (two
+tracks), 101804, and 101805. Maximum widths are 546, 306, 305, 324,
+and 366 px/4. The species p90 of track-maximum width is 305, so these
+five are the right tail. None of them is one of the 8 GA3+ tracks.
+Those 8 are the train-only stratum in D-020 when ALOMY is a training
+species. In this fold they are held out with everything else, and they
+are not the tracks that move the mean.
+
+Holding ALOMY out does not remove Poaceae from training. AGRRE
+(*Elymus repens*), ECHCG (*Echinochloa crus-galli*), POAAN (*Poa
+annua*), and SORFR (*Sorghum bicolor*) stay in the other nine. Eleven
+trays is few, and POAAN and AGRRE have 11 and 12. The distinctive
+measured fact is the size of the worst canopies under a z-scored loss,
+not a missing grass, a short series, or the GA3+ stratum.
+
+This is a description of the fold. It is not a cause that was tested.

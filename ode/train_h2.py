@@ -296,7 +296,11 @@ def main() -> None:
         except Exception as exc:
             print(f"[h2] wandb config skipped: {exc}")
     else:
-        logger = True
+        raise SystemExit(
+            "REFUSE: H2 logs to Weights and Biases only. "
+            "Lightning's default CSV logger writes a shared lightning_logs/ "
+            "and crashed this wave under concurrent jobs."
+        )
     art_cb = ModelCheckpoint(
         dirpath=str(out_dir), filename="geo", monitor="val_geo_loss", mode="min", save_top_k=1,
     )

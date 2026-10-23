@@ -39,6 +39,13 @@ alwaysApply: true
   create untracked files under the repo. Run-generated JSON tables
   (`logs/*_stopping.json` and similar) are gitignored; write them
   under gitignored `figures/` or `checkpoints/` instead.
+- Commit a launch receipt before `sbatch`, never after. An untracked
+  receipt is a dirty tree, and the trainer refuses it.
+- One logger only: Weights & Biases. Do not leave a launcher on
+  Lightning's default CSV logger (`logger=True`). On 2026-10-23 seven
+  H2 law-init processes shared `lightning_logs/version_4` and
+  `version_5`, both created at 11:46:10, and the CSV rewrite crashed
+  the jobs that lost that race.
 - `checkpoints/h1_final_best/` is read-only. Do not retrain, overwrite,
   or write any file under that directory. It is a leaked 80/20 historical
   artifact (D-009). Identity is SHA256

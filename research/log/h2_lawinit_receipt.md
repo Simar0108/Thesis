@@ -37,3 +37,33 @@ Checked clean at startup:
 | ALOMY 0–4 | 30323671, 30323672, 30323673, 30323674, 30323675 |
 
 Do not score this wave until `best.ckpt` and `COMPLETE` exist.
+As of the D-025 write-up, sacct showed all 25 live jobs `RUNNING`.
+The comparison table is not in this file.
+
+## Commit diff 68a87c6..94d3071
+
+```
+ research/log/h2_lawinit_receipt.md | 21 +++++++++++++++++++++
+ scripts/sbatch_h2_lawinit.sh       |  1 +
+```
+
+The batch-script line is `--wandb`. `ode/` is not in the diff. The
+receipt file is documentation; the trainer does not load it. The
+executable difference between the four survivors and the 21
+resubmissions is the logger.
+
+That file list is not logging-only, so the diff is flagged. When the
+checkpoints are scored, ARTVU and GALAP means are computed per commit
+and reported separately. CHEAL, STEME, and ALOMY have no `68a87c6`
+survivor. A later receipt edit, `84955ea`, landed after the
+resubmitted jobs had already logged `dirty=False` on `94d3071`. It
+does not change the code those processes loaded.
+
+## CSV race
+
+Confirmed. Seven first-wave processes reached training (the four
+survivors plus 30323494, 30323497, and 30323499). They created two
+directories, `lightning_logs/version_4` and `version_5`, both
+timestamped 2026-10-23 11:46:10. Versions 0–3 in that tree are from
+April and May and are not this wave. The epoch-0 crash is concurrent
+writers on one `metrics.csv`.
