@@ -35,4 +35,5 @@ exec "$PYTHON" -m ode.train_h2 \
   --ckpt-root checkpoints/h2_lawinit \
   --init-offline-law "$FITS" \
   --residual-freeze-epochs 50 \
+  --wandb \
   "${SMOKE_FLAG[@]}"
