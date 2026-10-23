@@ -98,6 +98,21 @@ def load_frames(holdout: str) -> dict[str, pd.DataFrame]:
     return {"train": train, "val": val, "test": test, "heldout": held}
 
 
+class ResidualWarmup(L.Callback):
+    """Keep the size residual frozen so the species law has to fit first."""
+
+    def __init__(self, epochs: int) -> None:
+        super().__init__()
+        self.epochs = int(epochs)
+
+    def on_train_epoch_start(self, trainer, pl_module) -> None:
+        trainable = trainer.current_epoch >= self.epochs
+        for param in pl_module.model.size_residual.parameters():
+            param.requires_grad_(trainable)
+        if trainer.current_epoch == self.epochs:
+            print(f"[h2] size residual unfrozen at epoch {trainer.current_epoch}", flush=True)
+
+
 def _freeze_row(index: int, param: torch.nn.Parameter) -> None:
     def hook(grad: torch.Tensor) -> torch.Tensor:
         grad = grad.clone()
@@ -117,6 +132,9 @@ def main() -> None:
     p.add_argument("--project", default="latent-ode-h2")
     p.add_argument("--smoke", action="store_true")
     p.add_argument("--accelerator", default="auto")
+    p.add_argument("--ckpt-root", default="checkpoints/h2")
+    p.add_argument("--init-offline-law", type=Path, default=None)
+    p.add_argument("--residual-freeze-epochs", type=int, default=0)
     args = p.parse_args()
     if args.seed < 0 or args.seed > 4:
         raise SystemExit("REFUSE: H2 seeds are 0..4, one seed per process")
@@ -157,13 +175,16 @@ def main() -> None:
             flush=True,
         )
 
-    out_dir = REPO / "checkpoints" / "h2" / f"loso_{args.holdout}" / f"seed{args.seed}"
+    ckpt_root = Path(args.ckpt_root)
+    if not ckpt_root.is_absolute():
+        ckpt_root = REPO / ckpt_root
+    out_dir = ckpt_root / f"loso_{args.holdout}" / f"seed{args.seed}"
     rendered = str(out_dir)
     for token in FORBIDDEN:
         if token in rendered:
             raise SystemExit(f"REFUSE: output path contains {token}")
-    if "/checkpoints/h2/" not in rendered:
-        raise SystemExit("REFUSE: H2 checkpoints must live under checkpoints/h2/")
+    if "/checkpoints/h2/" not in rendered and "/checkpoints/h2_lawinit/" not in rendered:
+        raise SystemExit("REFUSE: H2 checkpoints must live under checkpoints/h2/ or checkpoints/h2_lawinit/")
 
     transformer = GaussianStateTransformer(sigma_mode="z_score").fit(train_df)
     dummy = REPO / "data" / "h2_extract" / f"{args.holdout}.parquet"
@@ -197,6 +218,22 @@ def main() -> None:
     held = SPECIES_INDEX[args.holdout]
     _freeze_row(held, module.model.species_law.weight)
     _freeze_row(held, module.model.species_embedding.table.weight)
+    if args.init_offline_law is not None:
+        from eval.h2_counterfactual import _law_weight, load_offline_24h
+
+        weight = _law_weight(load_offline_24h(args.init_offline_law))
+        with torch.no_grad():
+            module.model.species_law.weight.copy_(weight)
+            # The held-out species' offline fit includes its own tracks.
+            # Leave that row at initialization so the LOSO test does not see it.
+            module.model.species_law.weight[held].zero_()
+        print(
+            f"[h2] offline law init heldout_row_zero={float(module.model.species_law.weight[held].abs().sum()):.3e}",
+            flush=True,
+        )
+    if args.residual_freeze_epochs > 0 and args.smoke:
+        for param in module.model.size_residual.parameters():
+            param.requires_grad_(False)
 
     if args.smoke:
         module.model.solver = "euler"
@@ -220,6 +257,16 @@ def main() -> None:
             raise SystemExit("REFUSE: held-out species law received a gradient")
         if other <= 0:
             raise SystemExit("REFUSE: trained species law received no gradient")
+        if args.residual_freeze_epochs > 0:
+            residual_grad = 0.0
+            for param in module.model.size_residual.parameters():
+                if param.grad is not None:
+                    residual_grad += float(param.grad.abs().sum())
+            if residual_grad > 0:
+                raise SystemExit("REFUSE: frozen residual received a gradient")
+            galap = module.model.species_law_params(torch.tensor([SPECIES_INDEX["GALAP"]]))
+            if float(galap[0, 1]) < 10.0:
+                raise SystemExit("REFUSE: offline K is still on the softplus(0) scale")
         # The sanity check also runs this plot forward. It must see the species index.
         module.eval()
         with torch.no_grad():
@@ -258,14 +305,17 @@ def main() -> None:
         monitor=monitor, mode="min", save_top_k=1,
     )
     nfe_cb = NFEBudgetCallback(limit=150, sustain_epochs=3, out_dir=out_dir)
-    callbacks = [
+    callbacks = []
+    if args.residual_freeze_epochs > 0:
+        callbacks.append(ResidualWarmup(args.residual_freeze_epochs))
+    callbacks.extend([
         FixedHorizonValCallback(every_n_epochs=1),
         nfe_cb,
         EMAWeightAveraging(decay=0.999),
         art_cb,
         best_cb,
         BestEpochGateCallback(best_cb, min_epoch=20),
-    ]
+    ])
     trainer = Trainer(
         max_epochs=args.epochs, logger=logger, callbacks=callbacks,
         enable_progress_bar=True, accelerator=args.accelerator, devices=1,
