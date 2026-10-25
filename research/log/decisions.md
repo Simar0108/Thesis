@@ -1040,3 +1040,67 @@ older seeds average 0.791 and the two resubmitted seeds average
 The pre-registered comparison is per fold. Four folds are worse.
 Law-init does not replace the base wave. CHEAL is the one fold that
 cleared its ceiling. No retune.
+
+## Experimental record closed (2026-10-25)
+
+Experimentation stops. The headline held-out configuration is the H2
+base wave: five-seed size MSE 0.4308 / 0.4955 / 0.6699 / 0.3265 /
+1.1850 on ARTVU, GALAP, CHEAL, STEME, ALOMY (eval 30323264). The last
+two runs, baselines and the three-species expansion, were scored and
+do not move that headline. No threshold was edited.
+
+| Arm | Outcome |
+| --- | --- |
+| H1 lock | Frozen. SHA256 `2498d033ea02e2df1e312a58179226b649a9d3d5c7143b2d040fc9341ef86222`. Excluded from means (D-009, D-010). |
+| H1 clean ODE | In-window test 0.245 against LSTM 0.204 / 0.218. Prefix-60 tail mean 2.27, above the LSTM tail (D-012, D-014). |
+| NCDE | Closed negative. The 5-seed protocol did not finish. Surviving tails 1.873 and 1.868 against LSTM ~1.014. Five of ten trainers hit `NFE_PAUSE` (D-017-close). |
+| Encoder probes | H-enc-1 rejected. No contrastive arm (D-019). |
+| Context length | Gate failed. In-window test mean 0.334 against the LSTM band [0.194, 0.246]. Coverage 0.288 (D-023). |
+| Gompertz head | E1 failed (tail mean 2.398 against 1.869) and E2 failed (Spearman under 0.5). `K` stayed near 0.7 px/4 (D-024). |
+| H2 base LOSO | Headline. Eval 30323264. Coverage 0.069 / 0.164 / 0.086 / 0.255 / 0.146. |
+| H2 law-init | Four folds worse than the base ceilings. CHEAL 0.5860 is the one fold under its ceiling. Not the headline (D-025). |
+| H2 few-shot | Test-tray MSE drops on all five folds. The moves above 0.01 are ARTVU −0.021 and CHEAL −0.076. Not the full-species LOSO denominator. |
+| H2 GA3 | Counted for all ten species. CHEAL width is the only channel with both strata off the bound. The digit-4 map stays inferred. |
+| H2 prefix-60 tail | Last 40% of the full-horizon checkpoints is 1.60–2.02 times the full-horizon MSE. Job 30573336. |
+| H2 persistence | All-frame MSE 0.9816 / 1.4933 / 0.7647 / 1.2441 / 3.0320. Context frames are zero error in that column. |
+| H2 LSTM | All-frame MSE 0.3021 / 0.3817 / 0.1638 / 0.2127 / 1.1831. Same context caveat. Jobs 30577455–30577459, score 30609468. Reporting only. |
+| H2 species expansion | Side-by-side below. Jobs 30577460–30577484, eval 30614611. Base wave stays the headline. |
+| ARIMA | Unscored. No implementation. |
+
+**Expansion, beside the base wave.** Five-seed means from
+`eval/evaluate_h2.py`. The scorer's z-score is the original
+nine-species train split.
+
+| Holdout | Base MSE | Expanded MSE | Expanded MAE | Coverage | Delta |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| ARTVU | 0.4308 | 0.3980 | 0.4718 | 0.1776 | −0.033 |
+| GALAP | 0.4955 | 0.5054 | 0.4702 | 0.1336 | +0.010 |
+| CHEAL | 0.6699 | 0.4304 | 0.4982 | 0.0758 | −0.239 |
+| STEME | 0.3265 | 0.3364 | 0.3868 | 0.1931 | +0.010 |
+| ALOMY | 1.1850 | 1.4189 | 0.7257 | 0.1542 | +0.234 |
+
+Last-epoch expansion diagnostics, five-seed means: `train_dz_dt_size_std`
+0.044 / 0.051 / 0.029 / 0.048 / 0.062, acceleration 0.63 / 0.70 / 0.67 /
+0.66 / 0.72, `val_track_mse_mean` 0.740 / 0.653 / 0.740 / 0.696 / 0.636,
+species `r` std 0.164 / 0.169 / 0.185 / 0.147 / 0.219 per day, `K` std
+0.035 / 0.035 / 0.037 / 0.031 / 0.039, `λ` std 0.45 / 0.47 / 0.50 /
+0.42 / 0.56 hours, NFE 56.7 / 62.0 / 60.0 / 70.0 / 58.3. Order is
+ARTVU, GALAP, CHEAL, STEME, ALOMY. No `NFE_PAUSE`. Final-epoch NFE is
+above 60 on three folds. Nothing was retuned.
+
+**Artifact index.** Conclusions: `research/conclusions/h1_lock.md`,
+`encoder.md`, `ncdearm.md`, `contextceiling.md`,
+`growth_lawdecoding.md`, `noveltypositioning.md`, `conclusions.md`.
+H2 record: `research/log/d020design.md`, `h2_launchreceipt.md`,
+`h2_losodiagnostic.md`, `h2_lawinit.md`, `h2_lawinit_receipt.md`,
+`h2_fewshot_design.md`, `h2_fewshot_receipt.md`, `h2ga3effects.md`,
+`h2_prefix60.md`, `h2_baseline_status.md`, `h2_baseline_receipt.md`,
+`h2_species_expansiondesign.md`, `h2_expanded_receipt.md`. Eval JSON:
+`checkpoints/h2/loso_*/eval.json`, `checkpoints/h2_lawinit/loso_*/eval.json`,
+`checkpoints/h2_fewshot/loso_*/seed*/score.json`,
+`checkpoints/h2_prefix60/loso_*.json`,
+`checkpoints/h2_baselines/persistence.json`,
+`checkpoints/h2_baselines/loso_*/lstm_score.json`,
+`checkpoints/h2_expanded/loso_*/eval.json`.
+
+The next step is the writeup scaffold. No further training.

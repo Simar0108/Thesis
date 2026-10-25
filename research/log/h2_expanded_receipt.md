@@ -15,3 +15,29 @@ PLAMA, PULDY, and VIOAR are train-only. Usable counts are refused unless they ar
 The added mix shifts the GA3 balance. VIOAR is 131 of 174 GA3+ in the audit, and PULDY's plus arm is 13 of 274 tracks.
 
 Checkpoints: `checkpoints/h2_expanded/loso_{holdout}/seed{0..4}/` only. W&B project `latent-ode-h2-expanded`. Intel, heartbeat `logs/h2_expanded_heartbeat.log`. Twenty-five jobs. The score is `eval/evaluate_h2.py` on the same held-out trays. The base wave remains the headline. No new threshold.
+
+## Result
+
+All 25 jobs exited 0. Wall time 2 h 50 min to 3 h 51 min. No `NFE_PAUSE`. Eval job `30614611`. The scorer refits the z-score on the original nine-species train split, which is the denominator of the base-wave table. Training itself fitted sigma on the train split that also contains PLAMA, PULDY, and VIOAR, and the scorer then replaces those stats.
+
+| Holdout | Base MSE | Expanded MSE | Expanded MAE | Expanded coverage | Delta |
+|---|---:|---:|---:|---:|---:|
+| ARTVU | 0.4308 | 0.3980 | 0.4718 | 0.1776 | −0.033 |
+| GALAP | 0.4955 | 0.5054 | 0.4702 | 0.1336 | +0.010 |
+| CHEAL | 0.6699 | 0.4304 | 0.4982 | 0.0758 | −0.239 |
+| STEME | 0.3265 | 0.3364 | 0.3868 | 0.1931 | +0.010 |
+| ALOMY | 1.1850 | 1.4189 | 0.7257 | 0.1542 | +0.234 |
+
+ARTVU seed 4 is 0.653 against 0.241–0.395 for the other four, so the five-seed mean is the number in the table and the fold is not tight. CHEAL's five seeds are 0.349–0.496. ALOMY's five seeds are 1.287–1.551. This table does not replace the base wave.
+
+Last-epoch logs, five-seed means. These are the epoch-399 diagnostics, not the selected checkpoint.
+
+| Holdout | dz/dt std | Acceleration | val track MSE | r std /day | K std | λ std hours | NFE |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| ARTVU | 0.044 | 0.63 | 0.740 | 0.164 | 0.035 | 0.45 | 56.7 |
+| GALAP | 0.051 | 0.70 | 0.653 | 0.169 | 0.035 | 0.47 | 62.0 |
+| CHEAL | 0.029 | 0.67 | 0.740 | 0.185 | 0.037 | 0.50 | 60.0 |
+| STEME | 0.048 | 0.66 | 0.696 | 0.147 | 0.031 | 0.42 | 70.0 |
+| ALOMY | 0.062 | 0.72 | 0.636 | 0.219 | 0.039 | 0.56 | 58.3 |
+
+Final-epoch NFE is above the working target of 60 on CHEAL, GALAP, and STEME. Nothing stayed above 150, and nothing was retuned.

@@ -26,4 +26,18 @@ Context caveat: all-frame counts the three context frames as zero error; the ODE
 
 ## LSTM
 
-H1 recipe, seed 0, one job per fold. Hidden 64, 2 layers, 3 context frames, context width 256, Adam `5e-4`, 300 epochs, batch 32, z-scored sigma, plateau schedule in `BaselineLightning`. Selection is `val_track_mse_mean` on the nine species' val trays. Weights: `checkpoints/h2_baselines/loso_{holdout}/lstm_seed0/`. W&B project `latent-ode-h2-baselines`. Intel, heartbeat `logs/h2_baselines_heartbeat.log`. The held-out score is the same size MSE, with the same context caveat, written after the jobs finish.
+H1 recipe, seed 0, one job per fold. Hidden 64, 2 layers, 3 context frames, context width 256, Adam `5e-4`, 300 epochs, batch 32, z-scored sigma, plateau schedule in `BaselineLightning`. Selection is `val_track_mse_mean` on the nine species' val trays. Weights: `checkpoints/h2_baselines/loso_{holdout}/lstm_seed0/`. W&B project `latent-ode-h2-baselines`. Intel, heartbeat `logs/h2_baselines_heartbeat.log`. The held-out score is the same size MSE, with the same context caveat.
+
+## LSTM scores
+
+Jobs 30577455–30577459 all exited 0 in 40–45 minutes on `999abe0`. Score job `30609468`. The all-frame column counts the three context frames as zero error. The ODE scorer does not. Post-context is the forecast the LSTM actually makes. Denominators match persistence (ARTVU 25090 size values, 229 tracks).
+
+| Holdout | All-frame MSE | Post-context MSE | Base-wave MSE |
+|---|---:|---:|---:|
+| ARTVU | 0.3021 | 0.3196 | 0.4308 |
+| GALAP | 0.3817 | 0.4294 | 0.4955 |
+| CHEAL | 0.1638 | 0.1810 | 0.6699 |
+| STEME | 0.2127 | 0.2307 | 0.3265 |
+| ALOMY | 1.1831 | 1.3101 | 1.1850 |
+
+Reporting only. Not a gate. ARIMA stays unscored. The LSTM has no `train_dz_dt_size_std` or species `r`/`K` logs; those quantities belong to the ODE.
