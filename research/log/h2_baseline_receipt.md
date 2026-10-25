@@ -1,6 +1,14 @@
 # H2 baseline receipt
 
-**Date.** 2026-10-25. Persistence is scored. The five LSTM jobs are the next `sbatch` of `scripts/sbatch_h2_baselines.sh`. ARIMA stays unscored.
+**Date.** 2026-10-25. Persistence is scored. The five LSTM jobs were submitted after this receipt's protocol was committed at `999abe0`. ARIMA stays unscored.
+
+| Holdout | Job |
+|---|---|
+| ARTVU | 30577455 |
+| GALAP | 30577456 |
+| CHEAL | 30577457 |
+| STEME | 30577458 |
+| ALOMY | 30577459 |
 
 ## Persistence
 
