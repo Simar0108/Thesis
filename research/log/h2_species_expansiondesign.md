@@ -2,6 +2,8 @@
 
 **Date.** 2026-10-25. Design only. No `sbatch`.
 
+Approved 2026-10-25, three-species variant. The added train tracks shift the GA3 balance: VIOAR is 131 of 174 GA3+ in the audit, and PULDY's plus arm is 13 of 274 tracks.
+
 ## Who qualifies
 
 The D-020 bar is 120 usable tracks (`valid_track` and at least 15 frames). The near-bar band for this design is 100 to 119 usable tracks, from `logs/h2_data_audit_fullv2.csv`.
