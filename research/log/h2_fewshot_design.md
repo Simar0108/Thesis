@@ -1,8 +1,11 @@
 # Few-shot held-out adaptation — design only
 
-**Status.** Not approved. Not run. No `sbatch`. This file freezes the
-protocol so a later approval does not choose tracks after seeing the
-adaptation loss.
+**Status.** Approved 2026-10-25 for one run of the protocol below.
+Adapted weights go to `checkpoints/h2_fewshot/` only.
+`checkpoints/h2/` is read-only. A fresh Trainer would otherwise leave
+all 20 epochs at the curriculum start of 0.3, so this approved run
+sets the horizon fraction to 1.0 for the adaptation and for both
+scores. The tray table is unchanged.
 
 ## Question
 
@@ -71,7 +74,7 @@ a transfer result.
 
 ## What this file does not authorize
 
-No job is submitted by writing this down. Approval has to name the
-checkpoint root for the adapted weights (`checkpoints/h2_fewshot/` is
-the only path that keeps `checkpoints/h2/` read-only) and has to
-happen before `sbatch`. H1 and H1b stay unread for writing.
+The 2026-10-25 approval is one 25-seed run under the receipt
+`research/log/h2_fewshot_receipt.md`. It does not authorize a second
+wave, a learning-rate change, or a different tray list. H1 and H1b
+stay unread for writing.

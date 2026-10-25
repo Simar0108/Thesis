@@ -72,6 +72,16 @@ what fights the offline curve. `K` recovery stays off the pass/fail
 list for the ceiling-adjacent and floor-adjacent species named in
 D-020.
 
+Initializing the nine training species from those offline values, and
+freezing the residual for 50 epochs, lowered validation MSE on every
+fold and left width-`r` Spearman at 0.89–0.95. That rank is the
+initialization. Held-out size MSE then rose on four of the five LOSO
+species (ARTVU 0.825 vs 0.431, GALAP 1.223 vs 0.496, STEME 1.149 vs
+0.327, ALOMY 2.974 vs 1.185). CHEAL fell, 0.586 vs 0.670. Eval job
+30569686, ceilings unchanged (`research/log/decisions.md`, D-025
+outcome). Matching the training species' curves did not improve
+cold-start transfer. The base wave remains the held-out configuration.
+
 ## Application
 
 Unlike a pooled multi-species score, the cold-start result is five
@@ -87,6 +97,6 @@ width 305–546 px/4), not the eight GA3+ tracks and not a fold that
 lacked a grass in training
 (`research/log/h2_losodiagnostic.md`).
 
-That is the cold-start number this project can currently stand on.
-Whether initializing the training species from the offline law changes
-it is the open law-init comparison, and it is not claimed here.
+That is the cold-start number this project stands on. The law-init
+wave's held-out table is worse on four folds, so it is not the
+headline configuration.

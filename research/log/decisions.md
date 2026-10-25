@@ -986,6 +986,57 @@ Base-wave LOSO numbers and the counterfactual that authorized this
 wave are unchanged: eval job 30323264, counterfactual mean pure size
 drop 0.132 on all 25 seeds. Diagnostics:
 `research/log/h2_losodiagnostic.md`. Positioning:
-`research/conclusions/noveltypositioning.md`. No new training in this
-close-out. The few-shot arm is designed and not run
-(`research/log/h2_fewshot_design.md`).
+`research/conclusions/noveltypositioning.md`.
+
+## D-025 outcome — held-out scored (2026-10-25)
+
+Eval job 30569686. Same scorer as 30323264, checkpoints under
+`checkpoints/h2_lawinit/`. No threshold was moved.
+
+**Validation, already measured at fit time.** Five-seed best
+`val_full_horizon_mse` on the nine training species: ARTVU 0.432,
+GALAP 0.453, CHEAL 0.473, STEME 0.410, ALOMY 0.395. Base-wave
+validation on the same folds was 0.530, 0.606, 0.656, 0.555, 0.592.
+
+**Spearman.** Width `r` against the 24 h offline `r`, trained species
+only, is 0.917, 0.923, 0.893, 0.900, 0.950 by fold (mean 0.92). The
+bar was 0.5. This is initialization-anchored agreement: the head
+stayed near the offline `(r, K)` it was given. `K` moved by tenths of
+a px/4. It is not evidence that training discovered the ranking.
+
+**Lambda.** A species whose offline rate is near zero makes the
+Zwietering lag explode, because `λ_zw = λ_inf − 1/r`. ECHCG is about
+−1,003,120 h in every law-init checkpoint, identical across seeds, so
+it is the initialization and not a fitted lag. It is not a pass/fail
+quantity. The same sentence is limitation 3 in
+`research/log/d020design.md`.
+
+**ARTVU seed 2.** Job 30323496 trained 400 epochs. The gate printed
+`best_epoch=199 class=converged`. `best.ckpt` validation MSE is
+0.4336. The process then crashed in `CSVLogger.finalize` during
+teardown. The weights are the checkpoint that was scored. No
+`COMPLETE` file was written, and none is invented here. Status in
+`eval.json` is `scored_without_complete`.
+
+**Held-out size error.** Five-seed means, including that checkpoint.
+The ceiling is the base-wave five-seed held-out size MSE.
+
+| Holdout | Law-init MSE | MAE | Coverage | Median track | Ceiling | Verdict |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| ARTVU | 0.8252 | 0.7319 | 0.0050 | 0.601 | 0.4308 | worse |
+| GALAP | 1.2232 | 0.7791 | 0.0103 | 0.752 | 0.4955 | worse |
+| CHEAL | 0.5860 | 0.6257 | 0.0247 | 0.472 | 0.6699 | no worse |
+| STEME | 1.1492 | 0.8215 | 0.0273 | 0.949 | 0.3265 | worse |
+| ALOMY | 2.9737 | 1.2027 | 0.0130 | 1.647 | 1.1850 | worse |
+
+ARTVU without seed 2 is MSE 0.8363 and MAE 0.7397. The two means
+differ by 0.011, which is not within 0.01. Coverage is 0.0050 either
+way. Both sit well above 0.4308, so the fold verdict does not flip.
+
+`68a87c6` versus `94d3071` does not flip a fold either. ARTVU's three
+older seeds average 0.791 and the two resubmitted seeds average
+0.876. GALAP seed 1 is 1.189 against 1.232 for the other four.
+
+The pre-registered comparison is per fold. Four folds are worse.
+Law-init does not replace the base wave. CHEAL is the one fold that
+cleared its ceiling. No retune.

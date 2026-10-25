@@ -36,9 +36,10 @@ Checked clean at startup:
 | STEME 0–4 | 30323666, 30323667, 30323668, 30323669, 30323670 |
 | ALOMY 0–4 | 30323671, 30323672, 30323673, 30323674, 30323675 |
 
-Do not score this wave until `best.ckpt` and `COMPLETE` exist.
-As of the D-025 write-up, sacct showed all 25 live jobs `RUNNING`.
-The comparison table is not in this file.
+Held-out scores are the D-025 outcome in `research/log/decisions.md`
+(eval job 30569686). Four folds are worse than the base wave. CHEAL
+is not. ARTVU seed 2 was scored from `best.ckpt` and has no `COMPLETE`
+file.
 
 ## Commit diff 68a87c6..94d3071
 

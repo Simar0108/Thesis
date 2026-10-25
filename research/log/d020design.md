@@ -186,6 +186,11 @@ after jobs start.
    two species is not estimable from a held-out tray. Digit 4 of
    `tray_id` remains an inference.
 
+3. A species whose offline rate is near zero makes the Zwietering lag
+   explode (`λ_zw = λ_inf − 1/r`); ECHCG's law-init value, about
+   −1,003,120 h, is that initialization artifact and is not a fitted
+   lag or a pass/fail quantity (D-025 outcome).
+
 ## Seeds
 
 Five seeds, 0 through 4, one seed per `sbatch`, matching the H1 lock.

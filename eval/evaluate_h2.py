@@ -138,20 +138,30 @@ def _law_rows(module, holdout: str) -> list[dict]:
     return rows
 
 
-def score_holdout(holdout: str, device: torch.device) -> dict:
+def score_holdout(
+    holdout: str,
+    device: torch.device,
+    ckpt_root: Path | None = None,
+    allow_incomplete: bool = False,
+) -> dict:
     frames = load_frames(holdout)
-    root = REPO / "checkpoints" / "h2" / f"loso_{holdout}"
+    root = Path(ckpt_root) if ckpt_root is not None else REPO / "checkpoints" / "h2"
+    if not root.is_absolute():
+        root = REPO / root
+    root = root / f"loso_{holdout}"
     transformer = GaussianStateTransformer(sigma_mode="z_score").fit(frames["train"])
     test_loader = _loader(frames["test"], transformer)
     held_loader = _loader(frames["heldout"], transformer)
     seeds = []
     held_curves = []
+    complete_curves = []
     for seed in range(5):
         ckpt = root / f"seed{seed}" / "best.ckpt"
         complete = root / f"seed{seed}" / "COMPLETE"
-        if not ckpt.is_file() or not complete.is_file():
+        if not ckpt.is_file() or not (complete.is_file() or allow_incomplete):
             seeds.append({"seed": seed, "status": "missing"})
             continue
+        incomplete = not complete.is_file()
         module = MultiTrackLightning.load_from_checkpoint(ckpt, map_location=device)
         module.model.set_sigma_stats(
             transformer._mean_sigma_w, transformer._std_sigma_w,
@@ -163,15 +173,18 @@ def score_holdout(holdout: str, device: torch.device) -> dict:
         per_track.sort(key=lambda row: row["mse"], reverse=True)
         seeds.append({
             "seed": seed,
-            "status": "scored",
+            "status": "scored_without_complete" if incomplete else "scored",
             "in_distribution_test": indist,
             "heldout": held,
             "heldout_per_track": per_track,
             "species_law": _law_rows(module, holdout),
         })
         held_curves.append(curves)
+        if not incomplete:
+            complete_curves.append(curves)
         print(
             f"[h2-eval] {holdout} seed {seed} "
+            f"status={'incomplete' if incomplete else 'complete'} "
             f"heldout_mse={held['mse']:.4f} mae={held['mae']:.4f} "
             f"indist_mse={indist['mse']:.4f}",
             flush=True,
@@ -184,11 +197,18 @@ def score_holdout(holdout: str, device: torch.device) -> dict:
         "seeds": seeds,
         "heldout_coverage": _coverage(held_curves),
     }
-    scored = [s for s in seeds if s["status"] == "scored"]
+    scored = [s for s in seeds if s["status"] in ("scored", "scored_without_complete")]
+    official = [s for s in seeds if s["status"] == "scored"]
     if scored:
         payload["heldout_mse_mean"] = float(np.mean([s["heldout"]["mse"] for s in scored]))
         payload["heldout_mae_mean"] = float(np.mean([s["heldout"]["mae"] for s in scored]))
         payload["indist_mse_mean"] = float(np.mean([s["in_distribution_test"]["mse"] for s in scored]))
+        payload["n_scored"] = len(scored)
+    if official:
+        payload["heldout_mse_mean_complete_only"] = float(np.mean([s["heldout"]["mse"] for s in official]))
+        payload["heldout_mae_mean_complete_only"] = float(np.mean([s["heldout"]["mae"] for s in official]))
+        payload["n_scored_complete"] = len(official)
+        payload["heldout_coverage_complete_only"] = _coverage(complete_curves)
     out = root / "eval.json"
     out.write_text(json.dumps(payload) + "\n")
     print(
@@ -204,11 +224,13 @@ def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("--holdout", action="append", choices=LOSO, required=True)
     p.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
+    p.add_argument("--ckpt-root", type=Path, default=Path("checkpoints/h2"))
+    p.add_argument("--allow-incomplete", action="store_true")
     args = p.parse_args()
     device = torch.device(args.device)
-    print(f"[h2-eval] device={device}", flush=True)
+    print(f"[h2-eval] device={device} root={args.ckpt_root} allow_incomplete={args.allow_incomplete}", flush=True)
     for holdout in args.holdout:
-        score_holdout(holdout, device)
+        score_holdout(holdout, device, ckpt_root=args.ckpt_root, allow_incomplete=args.allow_incomplete)
 
 
 if __name__ == "__main__":
