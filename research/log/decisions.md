@@ -1104,3 +1104,17 @@ H2 record: `research/log/d020design.md`, `h2_launchreceipt.md`,
 `checkpoints/h2_expanded/loso_*/eval.json`.
 
 The next step is the writeup scaffold. No further training.
+
+## Sparsity stress — ODE and LSTM (2026-10-26)
+
+Eval only. Protocol fixed in `research/log/h2_sparsitystress.md` before the job. Full cadence was not rerun. Sparse levels keep the first three frames, then every second frame, every third frame, or a seed-0 50% drop of the later frames. Post-context size MSE is the primary sparse number. The degradation ratio defined for both models is all-frame sparse divided by the published all-frame number. A smaller ratio is the more graceful side. Job `30816616`, exit 0.
+
+The ODE all-frame ratio is smaller than the LSTM all-frame ratio on 1 of 5 folds at every level. That fold is ALOMY. The ODE does not degrade more gracefully than the LSTM on this comparison.
+
+| Level | ODE all-frame ratios | LSTM all-frame ratios |
+| --- | --- | --- |
+| Every second frame | 2.029, 1.952, 2.102, 1.876, 0.962 | 0.522, 1.287, 0.659, 1.295, 1.190 |
+| Every third frame | 1.925, 1.769, 1.968, 1.795, 0.862 | 0.535, 1.224, 0.641, 1.309, 1.122 |
+| Random 50%, seed 0 | 2.012, 2.000, 2.125, 1.954, 0.983 | 0.555, 1.282, 0.662, 1.146, 1.181 |
+
+Order is ARTVU, GALAP, CHEAL, STEME, ALOMY. Per-seed ranges, post-context values, and the LSTM post-context ratios are in the protocol file. No threshold was edited. No checkpoint was written.
