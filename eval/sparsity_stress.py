@@ -1,7 +1,9 @@
 """Sparsity stress on the finished H2 ODE and LSTM checkpoints.
 
-Full cadence is read from the published JSON and is not recomputed.
-Downsampled frames keep the first three observations. The forward
+The default path reads full cadence from the published JSON.
+`--pertrack-full` rescores full cadence on the one-track path and
+writes a separate JSON. Downsampled frames keep the first three
+observations. The forward
 call matches eval/evaluate_h2.py, one track at a time, so the time
 vector is that track's own retained timestamps.
 """
@@ -238,15 +240,77 @@ def score_holdout(holdout: str, device: torch.device) -> dict:
     return payload
 
 
+def _full_frames(held) -> pd.DataFrame:
+    parts = []
+    for track_id in sorted(held["track_id"].unique()):
+        g = held[held["track_id"] == track_id].dropna(subset=list(FINITE))
+        parts.append(g.sort_values("timestamp"))
+    return pd.concat(parts, ignore_index=True)
+
+
+def score_pertrack_full(holdout: str, device: torch.device) -> dict:
+    """Full cadence through the same one-track path as the sparse levels."""
+    frames = load_frames(holdout)
+    transformer = GaussianStateTransformer(sigma_mode="z_score").fit(frames["train"])
+    loader = _loader(_full_frames(frames["heldout"]), transformer)
+    root = REPO / "checkpoints" / "h2" / f"loso_{holdout}"
+    ode_seeds = []
+    for seed in range(5):
+        ckpt = root / f"seed{seed}" / "best.ckpt"
+        complete = root / f"seed{seed}" / "COMPLETE"
+        if not ckpt.is_file() or not complete.is_file():
+            raise SystemExit(f"REFUSE: missing COMPLETE base checkpoint {ckpt}")
+        module = MultiTrackLightning.load_from_checkpoint(ckpt, map_location=device)
+        module.model.set_sigma_stats(
+            transformer._mean_sigma_w, transformer._std_sigma_w,
+            transformer._mean_sigma_h, transformer._std_sigma_h,
+        )
+        row = _score_ode(module, loader)
+        row["seed"] = seed
+        ode_seeds.append(row)
+        print(
+            f"[sparse-full] {holdout} seed {seed} "
+            f"post={row['post_context_mse']:.4f} all={row['all_frame_mse']:.4f}",
+            flush=True,
+        )
+        del module
+    posts = [r["post_context_mse"] for r in ode_seeds]
+    alls = [r["all_frame_mse"] for r in ode_seeds]
+    payload = {
+        "holdout": holdout,
+        "mode": "pertrack_full",
+        "ode_seeds": ode_seeds,
+        "ode_post_mean": float(np.mean(posts)),
+        "ode_post_min": float(np.min(posts)),
+        "ode_post_max": float(np.max(posts)),
+        "ode_all_mean": float(np.mean(alls)),
+        "ode_all_min": float(np.min(alls)),
+        "ode_all_max": float(np.max(alls)),
+    }
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    out = OUT_DIR / f"loso_{holdout}_pertrack_full.json"
+    out.write_text(json.dumps(payload) + "\n")
+    print(
+        f"[sparse-full] {holdout} post={payload['ode_post_mean']:.4f} "
+        f"all={payload['ode_all_mean']:.4f} wrote {out}",
+        flush=True,
+    )
+    return payload
+
+
 def main() -> None:
     import argparse
     p = argparse.ArgumentParser()
     p.add_argument("--holdout", action="append", choices=LOSO, required=True)
     p.add_argument("--device", default="cpu")
+    p.add_argument("--pertrack-full", action="store_true")
     args = p.parse_args()
     device = torch.device(args.device)
     for holdout in args.holdout:
-        score_holdout(holdout, device)
+        if args.pertrack_full:
+            score_pertrack_full(holdout, device)
+        else:
+            score_holdout(holdout, device)
 
 
 if __name__ == "__main__":

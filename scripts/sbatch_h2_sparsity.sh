@@ -20,8 +20,12 @@ source "${REPO_ROOT}/scripts/batch_env.sh"
 cd "$REPO_ROOT"
 HEARTBEAT="${REPO_ROOT}/logs/h2_sparsity_heartbeat.log"
 printf '%s job=%s state=start\n' "$(date -Is)" "${SLURM_JOB_ID:-local}" >> "$HEARTBEAT"
+EXTRA=()
+if [[ "${1:-}" == "--pertrack-full" ]]; then
+  EXTRA=(--pertrack-full)
+fi
 for holdout in ARTVU GALAP CHEAL STEME ALOMY; do
-  "$PYTHON" -m eval.sparsity_stress --holdout "$holdout" --device cpu &
+  "$PYTHON" -m eval.sparsity_stress --holdout "$holdout" --device cpu "${EXTRA[@]}" &
 done
 wait
 printf '%s job=%s state=done\n' "$(date -Is)" "${SLURM_JOB_ID:-local}" >> "$HEARTBEAT"

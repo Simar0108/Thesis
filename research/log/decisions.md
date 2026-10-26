@@ -1118,3 +1118,25 @@ The ODE all-frame ratio is smaller than the LSTM all-frame ratio on 1 of 5 folds
 | Random 50%, seed 0 | 2.012, 2.000, 2.125, 1.954, 0.983 | 0.555, 1.282, 0.662, 1.146, 1.181 |
 
 Order is ARTVU, GALAP, CHEAL, STEME, ALOMY. Per-seed ranges, post-context values, and the LSTM post-context ratios are in the protocol file. No threshold was edited. No checkpoint was written.
+
+## CORRECTION — sparsity denominator (2026-10-26)
+
+The pre-declared result above is retained. It used the published batched-scorer denominators, and that table is unchanged. The context encoder reads exactly the first three frames, and those frames are kept at every level. Under that account the forecast does not depend on how many later frames are present, so a ratio far from 1.0 against the published denominator is on the evaluation side: the published ODE number integrated a batch on the longest track's time grid, and the sparse number used one track at a time.
+
+Job `30833178` rescored the 25 base-wave ODE checkpoints at full cadence on that one-track path. Exit 0, 2 min 45 s. This is the missing post-context denominator.
+
+| Holdout | Published all | Per-track all | Per-track post |
+| --- | ---: | ---: | ---: |
+| ARTVU | 0.4308 | 0.8849 | 0.9358 |
+| GALAP | 0.4955 | 0.9993 | 1.1217 |
+| CHEAL | 0.6699 | 1.4829 | 1.6365 |
+| STEME | 0.3265 | 0.6482 | 0.7022 |
+| ALOMY | 1.1850 | 1.2006 | 1.3284 |
+
+| Level | All ratio, published denom | All ratio, per-track denom | Post ratio, per-track denom |
+| --- | --- | --- | --- |
+| Every second frame | 2.029, 1.952, 2.102, 1.876, 0.962 | 0.988, 0.968, 0.949, 0.945, 0.950 | 1.043, 1.077, 1.041, 1.020, 1.044 |
+| Every third frame | 1.925, 1.769, 1.968, 1.795, 0.862 | 0.937, 0.877, 0.889, 0.904, 0.851 | 1.036, 1.056, 1.046, 1.037, 1.005 |
+| Random 50%, seed 0 | 2.012, 2.000, 2.125, 1.954, 0.983 | 0.979, 0.992, 0.960, 0.984, 0.970 | 1.032, 1.099, 1.049, 1.060, 1.062 |
+
+Order is ARTVU, GALAP, CHEAL, STEME, ALOMY. On each fold the per-track all-frame ratio is below the published-denominator ratio. Those per-track all-frame ratios run from 0.851 to 0.988, and the per-track post-context ratios run from 1.005 to 1.099. ALOMY is the fold where the two denominators already agree. Seed ranges are in `research/log/h2_sparsitystress.md`. No threshold was edited. No checkpoint was written.

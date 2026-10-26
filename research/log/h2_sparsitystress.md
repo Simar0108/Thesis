@@ -60,8 +60,63 @@ ODE all-frame ratio smaller than the LSTM all-frame ratio on 1 of 5 folds.
 
 ODE all-frame ratio smaller than the LSTM all-frame ratio on 1 of 5 folds.
 
-The pre-declared comparison is the all-frame ratio. At each of the three levels that ratio is smaller for the ODE on 1 of 5 folds. The ODE does not degrade more gracefully than the LSTM on this comparison.
+The pre-declared comparison is the all-frame ratio. At each of the three levels that ratio is smaller for the ODE on 1 of 5 folds. The ODE does not degrade more gracefully than the LSTM on this comparison. That comparison used the published batched-scorer denominators. It stays in the tables above.
 
-## Not verified
+## Correction, declared before the rescore
+
+The published ODE full-cadence numbers came from the batched scorer, which integrates every track in a batch on the longest track's time grid. The sparse numbers came from the one-track path. The context encoder reads exactly the first three frames, and those frames are kept at every level. Under that account the forecast does not depend on how many later frames are present, so a ratio far from 1.0 against the published denominator is on the evaluation side. This rescore runs the 25 base-wave ODE checkpoints at full cadence through the same one-track path. It produces the missing post-context denominator. Ratios against that denominator sit beside the published-denominator ratios. The tables above are not replaced.
+
+## Correction results
+
+Job `30833178` on intel, exit 0, 2 min 45 s. The same 25 base-wave checkpoints, one track at a time, every retained frame. Track counts are unchanged: 229, 201, 164, 150, 163. The published denominator column is copied from the tables above.
+
+### Per-track full-cadence denominators
+
+| Holdout | Published all, batched | Per-track all mean (min–max) | Per-track post mean (min–max) |
+|---|---:|---:|---:|
+| ARTVU | 0.4308 | 0.8849 (0.7117–1.0532) | 0.9358 (0.7527–1.1139) |
+| GALAP | 0.4955 | 0.9993 (0.7981–1.1775) | 1.1217 (0.8947–1.3226) |
+| CHEAL | 0.6699 | 1.4829 (1.1421–2.3555) | 1.6365 (1.2601–2.6003) |
+| STEME | 0.3265 | 0.6482 (0.3552–0.8698) | 0.7022 (0.3847–0.9426) |
+| ALOMY | 1.1850 | 1.2006 (1.0916–1.2699) | 1.3284 (1.2081–1.4048) |
+
+### Every second frame, both denominators
+
+| Holdout | All ratio, published denom | All ratio, per-track denom | Post ratio, per-track denom |
+|---|---:|---:|---:|
+| ARTVU | 2.029 | 0.988 | 1.043 |
+| GALAP | 1.952 | 0.968 | 1.077 |
+| CHEAL | 2.102 | 0.949 | 1.041 |
+| STEME | 1.876 | 0.945 | 1.020 |
+| ALOMY | 0.962 | 0.950 | 1.044 |
+
+### Every third frame, both denominators
+
+| Holdout | All ratio, published denom | All ratio, per-track denom | Post ratio, per-track denom |
+|---|---:|---:|---:|
+| ARTVU | 1.925 | 0.937 | 1.036 |
+| GALAP | 1.769 | 0.877 | 1.056 |
+| CHEAL | 1.968 | 0.889 | 1.046 |
+| STEME | 1.795 | 0.904 | 1.037 |
+| ALOMY | 0.862 | 0.851 | 1.005 |
+
+### Random 50% drop, seed 0, both denominators
+
+| Holdout | All ratio, published denom | All ratio, per-track denom | Post ratio, per-track denom |
+|---|---:|---:|---:|
+| ARTVU | 2.012 | 0.979 | 1.032 |
+| GALAP | 2.000 | 0.992 | 1.099 |
+| CHEAL | 2.125 | 0.960 | 1.049 |
+| STEME | 1.954 | 0.984 | 1.060 |
+| ALOMY | 0.983 | 0.970 | 1.062 |
+
+On each fold the per-track all-frame ratio is below the published-denominator ratio. The per-track all-frame ratios run from 0.851 to 0.988. The per-track post-context ratios run from 1.005 to 1.099. ALOMY is the fold where the two full-cadence denominators already agree (1.1850 and 1.2006), so its two all-frame ratios stay close. On the other four folds the published denominator is about half the per-track denominator, and the published ratio sits near 2 while the per-track ratio sits near 1. The pre-declared count, 1 of 5 folds, stays the record of the published-denominator comparison.
+
+## Not verified for the pre-declared comparison
+
 
 The ODE post-context ratio has no published full-cadence denominator, and full cadence was not rerun. The LSTM all-frame column counts the three context frames as zero error. The ODE all-frame column does not. The published ODE denominator was scored in batches that share the longest track's time grid. This run scores one track at a time on that track's kept timestamps. The LSTM gap is the true gap divided by the span of the kept frames, so a dropped last frame shortens the span. The random draw is one generator seeded 0 inside each holdout, with tracks in `track_id` order. No checkpoint was written.
+
+## Not verified for the correction
+
+The LSTM was not rescored. Its ratios stay on the published numbers, and the 1-of-5 count was not recomputed against the per-track denominator. `LatentODE` divides the query timestamps by the full query span before the context encoder, and the encoder clamps that context span at 1, so the three time features still move when the last kept timestamp moves. The ratios above are the measurement of the matched scores. They are not an identity between the sparse and full forecasts. The gap between the batched denominator and the per-track denominator is not split out by which tracks shared a longer grid. No threshold was edited. No checkpoint was written.
