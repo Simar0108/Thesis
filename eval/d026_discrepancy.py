@@ -412,14 +412,39 @@ def decompose(device: torch.device) -> None:
     })
 
 
+def score_indist(holdout: str, arm: str, device: torch.device) -> None:
+    """In-distribution test trays of the nine training species, own timestamps."""
+    frames = load_frames(holdout)
+    transformer = _fit(frames)
+    spec = {
+        "lawinit": (REPO / "checkpoints" / "h2_lawinit" / f"loso_{holdout}", True),
+        "expansion": (REPO / "checkpoints" / "h2_expanded" / f"loso_{holdout}", False),
+    }[arm]
+    root, allow_incomplete = spec
+    rows = _seeds(root, frames["test"], transformer, device, allow_incomplete)
+    if any(row["status"] == "missing" for row in rows):
+        raise SystemExit(f"REFUSE: {arm} {holdout} indist is missing a seed")
+    _write(f"{arm}_indist_{holdout}.json", {
+        "holdout": holdout,
+        "arm": arm,
+        "split": "test of the nine training species",
+        "indist": _aggregate(rows),
+    })
+
+
 def main() -> None:
     import argparse
     p = argparse.ArgumentParser()
     p.add_argument("--holdout", required=True, choices=LOSO)
     p.add_argument("--device", default="cpu")
     p.add_argument("--decompose", action="store_true")
+    p.add_argument("--indist-only", action="store_true")
     args = p.parse_args()
     device = torch.device(args.device)
+    if args.indist_only:
+        for arm in ("lawinit", "expansion"):
+            score_indist(args.holdout, arm, device)
+        return
     if args.decompose:
         if args.holdout != "ARTVU":
             raise SystemExit("REFUSE: decomposition is ARTVU seed 0 only")

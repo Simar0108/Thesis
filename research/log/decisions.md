@@ -1188,3 +1188,21 @@ Expanded MSE is higher on ARTVU and lower on the other four folds. This entry do
 **LSTM and persistence.** Batch size 1 reproduces the published scores (LSTM within `1.6e-7`, persistence exactly). Against the own-timestamps ODE, LSTM all-frame and post-context are lower on all five folds. Persistence all-frame is lower on CHEAL (0.7647 against 1.4829) and higher on the other four. Context frames remain zero error in the LSTM and persistence all-frame columns.
 
 The prefix-60 tail was not rescored. Its ratio stays a shared-grid ratio. No threshold was edited. No checkpoint was written. Detail, seed ranges, and the not-verified list are in `research/log/d026_scorer.md`.
+
+### D-026 addendum — in-distribution tests and the canopy list (2026-10-27)
+
+Job `31096022` scored law-init and expansion on the nine-species test trays, one track at a time. Exit 0, 5 min 25 s. The base-wave column is job `30847467`. Shared-grid means are the published `indist_mse_mean`.
+
+| Holdout | Law-init own | Law-init shared | Expansion own | Expansion shared | Base own | Base shared |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| ARTVU | 0.5017 | 0.5317 | 1.0893 | 0.5911 | 0.8152 | 0.5448 |
+| GALAP | 0.4328 | 0.4667 | 0.9833 | 0.5370 | 0.8165 | 0.5027 |
+| CHEAL | 0.4527 | 0.4900 | 1.1733 | 0.5833 | 0.8604 | 0.5495 |
+| STEME | 0.4359 | 0.4650 | 0.7816 | 0.5326 | 0.6447 | 0.4902 |
+| ALOMY | 0.3856 | 0.4299 | 0.8007 | 0.5524 | 0.5718 | 0.5176 |
+
+The own-timestamps mean is higher than the shared-grid mean on every base-wave fold and every expansion fold, and lower on every law-init fold.
+
+The own-timestamps worst five were re-read for canopy size. Seventeen of the 25 tracks sit below their species' 15th percentile of track-maximum width. The three tracks above the 90th percentile are all ALOMY, including 8856 at 545.8 px/4, the species maximum. The shared-grid sentence that the worst tracks are the large canopies describes that ranking. The track table is in `research/log/h2_losodiagnostic.md`.
+
+The evaluation-integrity subsection, with the mechanism, the three-track decomposition, the corrected tables, and the both-denominators policy, is in `research/conclusions/noveltypositioning.md`. Provenance is this entry.

@@ -137,6 +137,22 @@ Batch size 1 reproduces the published LSTM JSON within `1.6e-7` and the publishe
 
 LSTM all-frame and post-context are lower on all five folds. Persistence all-frame is lower on CHEAL and higher on the other four.
 
+### In-distribution test, law-init and expansion
+
+Job `31096022`, exit 0, 5 min 25 s. The population is the test trays of the nine training species, the same call as the base-wave in-distribution column. Track counts match that column: 206, 210, 222, 218, 216. ARTVU law-init seed 2 is included without a `COMPLETE` file. The shared-grid means are `indist_mse_mean` in the published `eval.json` files.
+
+| Holdout | Law-init own | Law-init shared | Expansion own | Expansion shared | Base own | Base shared |
+|---|---:|---:|---:|---:|---:|---:|
+| ARTVU | 0.5017 | 0.5317 | 1.0893 | 0.5911 | 0.8152 | 0.5448 |
+| GALAP | 0.4328 | 0.4667 | 0.9833 | 0.5370 | 0.8165 | 0.5027 |
+| CHEAL | 0.4527 | 0.4900 | 1.1733 | 0.5833 | 0.8604 | 0.5495 |
+| STEME | 0.4359 | 0.4650 | 0.7816 | 0.5326 | 0.6447 | 0.4902 |
+| ALOMY | 0.3856 | 0.4299 | 0.8007 | 0.5524 | 0.5718 | 0.5176 |
+
+Law-init own-timestamps seeds sit within about 0.008 on every fold. Expansion seeds span 1.0067–1.1459, 0.9352–1.0414, 1.1010–1.2391, 0.7498–0.8030, and 0.7860–0.8230. On the base wave and the expansion, the own-timestamps mean is higher than the shared-grid mean on every fold. On law-init it is lower on every fold. Held-out versus this in-distribution mean, both own-timestamps: law-init held-out is higher on all five folds. Expansion held-out is lower on ARTVU (1.0106 against 1.0893), GALAP (0.8681 against 0.9833), and STEME (0.5990 against 0.7816), and higher on CHEAL and ALOMY.
+
+The corrected worst-track canopies are in `research/log/h2_losodiagnostic.md`. Seventeen of the 25 tracks sit below their species' 15th percentile of track-maximum width. The evaluation-integrity subsection is in `research/conclusions/noveltypositioning.md`.
+
 ## Not verified
 
-The prefix-60 tail was not rescored. Its tail-to-full ratio stays the shared-grid ratio. Widths of the new worst-track list were not read. The decomposition is three tracks and one checkpoint. Law-init and expansion in-distribution tests were not rescored. No training diagnostic was produced. No file under `checkpoints/` was written. The evaluation-integrity section of the mechanism chapter, and the writeup, are still unwritten.
+The prefix-60 tail was not rescored. Its tail-to-full ratio stays the shared-grid ratio. The decomposition is three tracks and one checkpoint. No training diagnostic was produced. No file under `checkpoints/` was written. `paper/draft.md` is the H1 draft and was not edited. The H1 conclusion files do not cite this shared-grid score.

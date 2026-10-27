@@ -20,13 +20,17 @@ source "${REPO_ROOT}/scripts/batch_env.sh"
 cd "$REPO_ROOT"
 HEARTBEAT="${REPO_ROOT}/logs/d026_heartbeat.log"
 printf '%s job=%s state=start\n' "$(date -Is)" "${SLURM_JOB_ID:-local}" >> "$HEARTBEAT"
+MODE=()
+if [[ "${1:-}" == "--indist-only" ]]; then
+  MODE=(--indist-only)
+fi
 pids=()
 for holdout in ARTVU GALAP CHEAL STEME ALOMY; do
   extra=()
-  if [[ "$holdout" == "ARTVU" ]]; then
+  if [[ "$holdout" == "ARTVU" && ${#MODE[@]} -eq 0 ]]; then
     extra=(--decompose)
   fi
-  "$PYTHON" -m eval.d026_discrepancy --holdout "$holdout" --device cpu "${extra[@]}" &
+  "$PYTHON" -m eval.d026_discrepancy --holdout "$holdout" --device cpu "${MODE[@]}" "${extra[@]}" &
   pids+=("$!")
 done
 fail=0

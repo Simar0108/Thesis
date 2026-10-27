@@ -129,4 +129,40 @@ Job `30847467`. Same tracks and the same size counts. The shared-grid means were
 | STEME | 0.1134 | 11528 | 0.6482 | 0.6447 | 0.5541 |
 | ALOMY | 0.0985 | 10092 | 1.2006 | 0.5718 | 0.9758 |
 
-Held-out seeds: ARTVU 0.7117–1.0532, GALAP 0.7981–1.1775, CHEAL 1.1421–2.3555 (seed 4 is 2.3555), STEME 0.3552–0.8698, ALOMY 1.0916–1.2699. In-distribution seeds: ARTVU 0.7013–0.8775, GALAP 0.7799–0.8657, CHEAL 0.8275–0.8844, STEME 0.6221–0.6686, ALOMY 0.5529–0.5870. STEME held-out seeds 0 and 1 (0.4942, 0.3552) sit below that in-distribution band. Seeds 2, 3, and 4 sit above it. Mean track MSE is above the median on every fold. The worst five, mean across seeds, are ARTVU 7691, 5397, 5501, 5396, 5499; GALAP 7049, 7816, 7849, 7842, 7955; CHEAL 7937, 5547, 5562, 7935, 6942; STEME 5101, 8181, 5133, 5099, 8203; ALOMY 8856, 6431, 8512, 3991, 6338. Widths of this list were not read. The canopy paragraph above describes the shared-grid list.
+Held-out seeds: ARTVU 0.7117–1.0532, GALAP 0.7981–1.1775, CHEAL 1.1421–2.3555 (seed 4 is 2.3555), STEME 0.3552–0.8698, ALOMY 1.0916–1.2699. In-distribution seeds: ARTVU 0.7013–0.8775, GALAP 0.7799–0.8657, CHEAL 0.8275–0.8844, STEME 0.6221–0.6686, ALOMY 0.5529–0.5870. STEME held-out seeds 0 and 1 (0.4942, 0.3552) sit below that in-distribution band. Seeds 2, 3, and 4 sit above it. Mean track MSE is above the median on every fold. The worst five, mean across seeds, are in the next section. The heavy-tail paragraph above describes the shared-grid list.
+
+## Corrected canopy, own-timestamps ranking
+
+Same filter as the species table: `valid_track` and at least 15 finite-width frames. Width is bbox/4. The 15th percentile of track-maximum width is ARTVU 33.8, GALAP 55.8, CHEAL 61.7, STEME 87.3, ALOMY 49.2 px/4. Percentile is the share of that species' usable tracks whose maximum is at or below the named track. GA3 is digit 4 of `tray_id`, the same inferred map as the section above (`8` minus, `9` plus). Provenance is D-026.
+
+| Holdout | Track | MSE | Frames | Tray | GA3 digit | Max width | Percentile |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| ARTVU | 7691 | 2.782 | 58 | 132812 | 8 | 20.5 | 3.9 |
+| ARTVU | 5397 | 2.519 | 37 | 132811 | 8 | 21.5 | 4.4 |
+| ARTVU | 5501 | 2.504 | 81 | 132806 | 8 | 30.0 | 14.0 |
+| ARTVU | 5396 | 2.313 | 37 | 132811 | 8 | 39.5 | 20.5 |
+| ARTVU | 5499 | 2.266 | 97 | 132806 | 8 | 93.0 | 39.3 |
+| GALAP | 7049 | 3.095 | 23 | 121807 | 8 | 16.5 | 2.0 |
+| GALAP | 7816 | 3.009 | 15 | 109808 | 8 | 33.2 | 7.5 |
+| GALAP | 7849 | 2.838 | 15 | 109817 | 8 | 41.2 | 10.9 |
+| GALAP | 7842 | 2.699 | 15 | 109815 | 8 | 45.8 | 13.4 |
+| GALAP | 7955 | 2.641 | 20 | 136902 | 9 | 27.2 | 5.5 |
+| CHEAL | 7937 | 3.437 | 25 | 103819 | 8 | 24.2 | 1.8 |
+| CHEAL | 5547 | 3.353 | 22 | 103904 | 9 | 67.2 | 16.5 |
+| CHEAL | 5562 | 3.335 | 27 | 103902 | 9 | 82.2 | 22.0 |
+| CHEAL | 7935 | 3.207 | 17 | 103819 | 8 | 24.0 | 1.2 |
+| CHEAL | 6942 | 3.187 | 18 | 103814 | 8 | 31.8 | 5.5 |
+| STEME | 5101 | 2.014 | 23 | 117803 | 8 | 67.2 | 8.0 |
+| STEME | 8181 | 1.853 | 32 | 135901 | 9 | 48.5 | 4.7 |
+| STEME | 5133 | 1.837 | 88 | 117801 | 8 | 99.8 | 22.7 |
+| STEME | 5099 | 1.812 | 33 | 117803 | 8 | 70.2 | 8.7 |
+| STEME | 8203 | 1.798 | 27 | 117808 | 8 | 24.8 | 0.7 |
+| ALOMY | 8856 | 6.316 | 55 | 101810 | 8 | 545.8 | 100 |
+| ALOMY | 6431 | 4.096 | 41 | 101802 | 8 | 306.0 | 90.8 |
+| ALOMY | 8512 | 3.638 | 53 | 101805 | 8 | 366.5 | 97.5 |
+| ALOMY | 3991 | 3.296 | 33 | 101801 | 8 | 49.0 | 14.7 |
+| ALOMY | 6338 | 2.465 | 32 | 101804 | 8 | 40.8 | 12.3 |
+
+Seventeen of these 25 tracks sit below their species' 15th percentile of track-maximum width. Three sit above the 90th percentile, and all three are ALOMY: 8856 is the species maximum (545.8 px/4), 8512 is rank 5, and 6431 is rank 16. The species maxima of the other four folds are not in this list. ARTVU 5540 is 328.8 px/4 and was on the shared-grid list. STEME 5052 is 325.2 px/4 and was the shared-grid species maximum. Frame counts run from the 15-frame floor (GALAP 7816, 7849, 7842) to 97 (ARTVU 5499). Four tracks have GA3 digit 9 (GALAP 7955, CHEAL 5547, CHEAL 5562, STEME 8181). The other 21 have digit 8.
+
+The shared-grid note that the worst tracks share an extreme large canopy describes that ranking. On this ranking the common end is the small canopy, and ALOMY is the fold that still places large canopies in the worst five. Those five ALOMY trays are all digit 8. Two of them, 3991 and 6338, are below the species 15th percentile, so the worst five are not all the right tail. The species table above, and the statement that holding ALOMY out leaves four other grasses in training, do not depend on which tracks rank worst.
