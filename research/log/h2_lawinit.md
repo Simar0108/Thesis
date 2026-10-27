@@ -50,3 +50,5 @@ Both of these, on the same definitions as `eval/evaluate_h2.py`:
 | ALOMY | 1.1850 |
 
 A fold that misses either bar does not get a second retune in this wave.
+
+D-026, after this bar was used: the ceilings above are the shared-grid score. The own-timestamps base-wave means are ARTVU 0.8849, GALAP 0.9993, CHEAL 1.4829, STEME 0.6482, ALOMY 1.2006. The comparison against those means is in `research/log/d026_scorer.md`. This paragraph does not rewrite the bar the wave was launched against.

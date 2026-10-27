@@ -42,3 +42,5 @@ Score the expanded runs with `eval/evaluate_h2.py` on the same held-out trays as
 | ALOMY | 1.1850 |
 
 The question is whether those five numbers move when the train mix includes the near-bar species. It is a side-by-side table, not a new pass/fail threshold, and it does not replace the base wave as the headline. This note does not authorize the jobs.
+
+D-026: the five ceilings above are the shared-grid score the comparison was registered against. The own-timestamps side-by-side is in `research/log/h2_expanded_receipt.md`.

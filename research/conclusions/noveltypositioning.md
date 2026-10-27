@@ -1,8 +1,7 @@
 # Positioning
 
-**Date.** 2026-10-23. Documentation only. The law-init comparison is
-not in these claims. Its checkpoints were still training when this
-file was written (`research/log/h2_lawinit_receipt.md`).
+**Date.** 2026-10-23. Corrected 2026-10-26 to the own-timestamps score (D-026). The law-init checkpoints were still training when this
+file was first written (`research/log/h2_lawinit_receipt.md`). The comparison below is the own-timestamps rescore.
 
 Each claim is a difference from a named prior, with the receipt that
 holds the number.
@@ -33,10 +32,12 @@ forecast. On the ACHMI Gompertz fits, the fraction with R² below 0.80
 is 0.005, and the tail MSE is the number that was kept
 (`research/log/d024_design.md`).
 
-Base-wave held-out size MSE, five-seed means, eval job 30323264:
-ARTVU 0.4308, GALAP 0.4955, CHEAL 0.6699, STEME 0.3265, ALOMY 1.1850.
-Coverage of the five-seed band is 0.069–0.255
-(`research/log/h2_losodiagnostic.md`).
+Base-wave held-out size MSE, five-seed means, own-timestamps path, job
+30847467: ARTVU 0.8849, GALAP 0.9993, CHEAL 1.4829, STEME 0.6482, ALOMY 1.2006.
+Coverage of the five-seed band is 0.051–0.113
+(`research/log/d026_scorer.md`). The shared-grid score from eval job
+30323264 was 0.4308, 0.4955, 0.6699, 0.3265, 1.1850, with coverage
+0.069–0.255. That score remains in the decision log as the previous number.
 
 ## Mechanism
 
@@ -75,12 +76,13 @@ D-020.
 Initializing the nine training species from those offline values, and
 freezing the residual for 50 epochs, lowered validation MSE on every
 fold and left width-`r` Spearman at 0.89–0.95. That rank is the
-initialization. Held-out size MSE then rose on four of the five LOSO
-species (ARTVU 0.825 vs 0.431, GALAP 1.223 vs 0.496, STEME 1.149 vs
-0.327, ALOMY 2.974 vs 1.185). CHEAL fell, 0.586 vs 0.670. Eval job
-30569686, ceilings unchanged (`research/log/decisions.md`, D-025
-outcome). Matching the training species' curves did not improve
-cold-start transfer. The base wave remains the held-out configuration.
+initialization. On the own-timestamps path, law-init held-out MSE is 0.6545 against a
+base of 0.8849 on ARTVU, 1.0027 against 0.9993 on GALAP, 0.4785 against
+1.4829 on CHEAL, 0.8844 against 0.6482 on STEME, and 2.4917 against
+1.2006 on ALOMY (job 30847467). Law-init is lower on ARTVU and CHEAL,
+higher by 0.003 on GALAP, and higher on STEME and ALOMY. The D-025
+count, higher on four folds and lower on CHEAL, is the shared-grid
+comparison.
 
 ## Application
 
@@ -89,14 +91,14 @@ separate held-out species, with the median track beside the mean.
 
 The base wave never trains on the held-out species. The held-out law
 row stays at initialization. Per fold, the mean track MSE is above
-the median: ARTVU 0.431 vs 0.251, GALAP 0.496 vs 0.276, CHEAL 0.670
-vs 0.528, STEME 0.327 vs 0.156, ALOMY 1.185 vs 0.584. The five-seed
-band covers 7–26% of held-out size observations. ALOMY is above 1.12
-on every seed, and its worst tracks are the large canopies (maximum
-width 305–546 px/4), not the eight GA3+ tracks and not a fold that
-lacked a grass in training
+the median: ARTVU 0.8849 vs 0.8412, GALAP 0.9993 vs 0.8593, CHEAL
+1.4829 vs 1.4018, STEME 0.6482 vs 0.5541, ALOMY 1.2006 vs 0.9758. The
+five-seed band covers 5–11% of held-out size observations. ALOMY seeds
+run from 1.0916 to 1.2699. The shared-grid diagnostic's worst-track
+list and its canopy notes stay with that score
 (`research/log/h2_losodiagnostic.md`).
 
-That is the cold-start number this project stands on. The law-init
-wave's held-out table is worse on four folds, so it is not the
-headline configuration.
+That is the cold-start number this project stands on for the base-wave
+checkpoints. The law-init and expansion side-by-sides are the D-026
+entry. This file does not appoint a later arm as the held-out
+configuration.

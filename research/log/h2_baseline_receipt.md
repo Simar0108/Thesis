@@ -41,3 +41,17 @@ Jobs 30577455–30577459 all exited 0 in 40–45 minutes on `999abe0`. Score job
 | ALOMY | 1.1831 | 1.3101 | 1.1850 |
 
 Reporting only. Not a gate. ARIMA stays unscored. The LSTM has no `train_dz_dt_size_std` or species `r`/`K` logs; those quantities belong to the ODE.
+
+## D-026
+
+Job `30847467` rescored both baselines at batch size 1. Persistence matches `persistence.json` exactly. LSTM matches `lstm_score.json` within `1.6e-7`. The ODE column below is the own-timestamps all-frame mean. The tables above keep the shared-grid ODE column. LSTM and persistence all-frame columns still count the three context frames as zero error.
+
+| Holdout | Persistence all | LSTM all | ODE all | ODE post |
+|---|---:|---:|---:|---:|
+| ARTVU | 0.9816 | 0.3021 | 0.8849 | 0.9358 |
+| GALAP | 1.4933 | 0.3817 | 0.9993 | 1.1217 |
+| CHEAL | 0.7647 | 0.1638 | 1.4829 | 1.6365 |
+| STEME | 1.2441 | 0.2127 | 0.6482 | 0.7022 |
+| ALOMY | 3.0320 | 1.1831 | 1.2006 | 1.3284 |
+
+LSTM all-frame is lower on all five folds. Persistence all-frame is lower on CHEAL and higher on the other four. Post-context baselines are unchanged from the tables above.

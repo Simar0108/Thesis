@@ -28,7 +28,21 @@ All 25 jobs exited 0. Wall time 2 h 50 min to 3 h 51 min. No `NFE_PAUSE`. Eval j
 | STEME | 0.3265 | 0.3364 | 0.3868 | 0.1931 | +0.010 |
 | ALOMY | 1.1850 | 1.4189 | 0.7257 | 0.1542 | +0.234 |
 
-ARTVU seed 4 is 0.653 against 0.241–0.395 for the other four, so the five-seed mean is the number in the table and the fold is not tight. CHEAL's five seeds are 0.349–0.496. ALOMY's five seeds are 1.287–1.551. This table does not replace the base wave.
+ARTVU seed 4 is 0.653 against 0.241–0.395 for the other four, so the five-seed mean is the number in the table and the fold is not tight. CHEAL's five seeds are 0.349–0.496. ALOMY's five seeds are 1.287–1.551. This table is the shared-grid score.
+
+## D-026
+
+Job `30847467` rescored both sides on each track's own timestamps. Sigma is still the nine-species train split. Delta is expanded minus base.
+
+| Holdout | Base MSE | Expanded MSE | Expanded MAE | Coverage | Delta |
+|---|---:|---:|---:|---:|---:|
+| ARTVU | 0.8849 | 1.0106 | 0.8081 | 0.0749 | +0.126 |
+| GALAP | 0.9993 | 0.8681 | 0.7147 | 0.0648 | −0.131 |
+| CHEAL | 1.4829 | 1.3141 | 0.9494 | 0.0296 | −0.169 |
+| STEME | 0.6482 | 0.5990 | 0.6165 | 0.0809 | −0.049 |
+| ALOMY | 1.2006 | 1.1593 | 0.7838 | 0.0998 | −0.041 |
+
+Expanded MSE is higher on ARTVU and lower on the other four folds. Seed ranges are 0.5744–1.7010, 0.7477–1.0562, 1.0958–1.5014, 0.4280–0.8344, 1.1060–1.2308. The shared-grid sentence that this table does not replace the base wave used the deltas in the section above.
 
 Last-epoch logs, five-seed means. These are the epoch-399 diagnostics, not the selected checkpoint.
 

@@ -10,6 +10,8 @@ of `tray_id` (`8` minus, `9` plus), the inference already stated in
 
 The law-init checkpoints are not in these tables.
 
+The tables and the track lists in this file are the shared-grid score, eval job 30323264. The own-timestamps score is the D-026 section at the end. Sentences about every seed, about the in-distribution band, and about which tracks are worst refer to the shared-grid ranking.
+
 ## Coverage is not an uncertainty estimate
 
 Five-seed min/max coverage of held-out size observations:
@@ -114,3 +116,17 @@ measured fact is the size of the worst canopies under a z-scored loss,
 not a missing grass, a short series, or the GA3+ stratum.
 
 This is a description of the fold. It is not a cause that was tested.
+
+## D-026 — own-timestamps score
+
+Job `30847467`. Same tracks and the same size counts. The shared-grid means were 0.4308, 0.4955, 0.6699, 0.3265, 1.1850.
+
+| Holdout | Coverage | Points | Held-out size MSE | In-distribution test MSE | Median track |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| ARTVU | 0.0541 | 25090 | 0.8849 | 0.8152 | 0.8412 |
+| GALAP | 0.1033 | 10850 | 0.9993 | 0.8165 | 0.8593 |
+| CHEAL | 0.0510 | 10382 | 1.4829 | 0.8604 | 1.4018 |
+| STEME | 0.1134 | 11528 | 0.6482 | 0.6447 | 0.5541 |
+| ALOMY | 0.0985 | 10092 | 1.2006 | 0.5718 | 0.9758 |
+
+Held-out seeds: ARTVU 0.7117–1.0532, GALAP 0.7981–1.1775, CHEAL 1.1421–2.3555 (seed 4 is 2.3555), STEME 0.3552–0.8698, ALOMY 1.0916–1.2699. In-distribution seeds: ARTVU 0.7013–0.8775, GALAP 0.7799–0.8657, CHEAL 0.8275–0.8844, STEME 0.6221–0.6686, ALOMY 0.5529–0.5870. STEME held-out seeds 0 and 1 (0.4942, 0.3552) sit below that in-distribution band. Seeds 2, 3, and 4 sit above it. Mean track MSE is above the median on every fold. The worst five, mean across seeds, are ARTVU 7691, 5397, 5501, 5396, 5499; GALAP 7049, 7816, 7849, 7842, 7955; CHEAL 7937, 5547, 5562, 7935, 6942; STEME 5101, 8181, 5133, 5099, 8203; ALOMY 8856, 6431, 8512, 3991, 6338. Widths of this list were not read. The canopy paragraph above describes the shared-grid list.

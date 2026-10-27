@@ -65,9 +65,9 @@ Both arms are scored on the test trays only.
 - Few-shot: the same checkpoint after the 20 frozen-body epochs,
   same test trays.
 
-The published LOSO means (ARTVU 0.4308 and the rest) cover every
+The published LOSO means (ARTVU 0.4308 and the rest, the shared-grid score) cover every
 usable track of the held-out species. They are a different denominator
-and are not the baseline of this arm. Spearman of `r` is not an
+and are not the baseline of this arm. D-026 moves the full-species denominator to the own-timestamps means in `research/log/d026_scorer.md`. That denominator is still not the baseline of this arm. Spearman of `r` is not an
 endpoint here: the held-out row would be fit on that species's own
 trays, so agreement with the offline fit of those same plants is not
 a transfer result.

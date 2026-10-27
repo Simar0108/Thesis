@@ -1140,3 +1140,51 @@ Job `30833178` rescored the 25 base-wave ODE checkpoints at full cadence on that
 | Random 50%, seed 0 | 2.012, 2.000, 2.125, 1.954, 0.983 | 0.979, 0.992, 0.960, 0.984, 0.970 | 1.032, 1.099, 1.049, 1.060, 1.062 |
 
 Order is ARTVU, GALAP, CHEAL, STEME, ALOMY. On each fold the per-track all-frame ratio is below the published-denominator ratio. Those per-track all-frame ratios run from 0.851 to 0.988, and the per-track post-context ratios run from 1.005 to 1.099. ALOMY is the fold where the two denominators already agree. Seed ranges are in `research/log/h2_sparsitystress.md`. No threshold was edited. No checkpoint was written.
+
+## D-026 — Scorer discrepancy (2026-10-26)
+
+The held-out size MSEs in the entries above are the shared-grid score. The own-timestamps score in this entry is the headline from here on. Semantics were written in `research/log/d026_scorer.md` before the job. The defensible call for this model is one track integrated on that track's own timestamps. The batched call, `t[lengths.argmax()]` for every track in a batch of 32, was an optimization.
+
+The sparsity stress was a secondary check. It scored sparse tracks one at a time and divided by a full-cadence number from the shared grid. Re-deriving that full cadence on each track's own timestamps moved four of the five headline folds by about a factor of two. A change of aggregation and of path had changed what the headline number meant, and that showed up only because the same quantity was derived a second way. The protocols and the job receipts were on disk before those runs. The mechanism chapter still has to contain a section on evaluation integrity. This entry does not write that section, and it does not open the writeup.
+
+Job `30847467`, exit 0, 7 min 40 s. On ARTVU seed 0 the longest track, 5499, agrees across the two paths to `4.3e-6`. The shortest track that shares a batch with a longer one, 5426, differs at frame 0 and has own-grid MSE 1.743 against shared-grid MSE 0.025. The half-length track in the first batch, 5283, differs at frame 0 and has own-grid MSE 0.492 against shared-grid MSE 0.089. Frame tables are in the D-026 file.
+
+**Base wave.** Five-seed own-timestamps means. Shared-grid means sit in the second column so the earlier entries stay readable.
+
+| Holdout | Own-timestamps MSE | Shared-grid MSE | MAE | Coverage | Median track | In-distribution MSE |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| ARTVU | 0.8849 | 0.4308 | 0.7762 | 0.0541 | 0.8412 | 0.8152 |
+| GALAP | 0.9993 | 0.4955 | 0.7869 | 0.1033 | 0.8593 | 0.8165 |
+| CHEAL | 1.4829 | 0.6699 | 1.0141 | 0.0510 | 1.4018 | 0.8604 |
+| STEME | 0.6482 | 0.3265 | 0.6449 | 0.1134 | 0.5541 | 0.6447 |
+| ALOMY | 1.2006 | 1.1850 | 0.8273 | 0.0985 | 0.9758 | 0.5718 |
+
+**Law-init.** Both sides own-timestamps. Delta is law-init minus base. The D-025 count, higher on four folds and lower on CHEAL, is the shared-grid count.
+
+| Holdout | Law-init | Base | Delta |
+| --- | ---: | ---: | ---: |
+| ARTVU | 0.6545 | 0.8849 | −0.230 |
+| GALAP | 1.0027 | 0.9993 | +0.003 |
+| CHEAL | 0.4785 | 1.4829 | −1.004 |
+| STEME | 0.8844 | 0.6482 | +0.236 |
+| ALOMY | 2.4917 | 1.2006 | +1.291 |
+
+Law-init is lower on ARTVU and CHEAL, higher on STEME and ALOMY, and higher by 0.003 on GALAP.
+
+**Expansion.** Both sides own-timestamps. The shared-grid deltas were −0.033, +0.010, −0.239, +0.010, +0.234.
+
+| Holdout | Expanded | Base | Delta |
+| --- | ---: | ---: | ---: |
+| ARTVU | 1.0106 | 0.8849 | +0.126 |
+| GALAP | 0.8681 | 0.9993 | −0.131 |
+| CHEAL | 1.3141 | 1.4829 | −0.169 |
+| STEME | 0.5990 | 0.6482 | −0.049 |
+| ALOMY | 1.1593 | 1.2006 | −0.041 |
+
+Expanded MSE is higher on ARTVU and lower on the other four folds. This entry does not appoint a new headline configuration. It replaces the denominator the earlier appointment used.
+
+**Few-shot.** Test trays only. The five-seed mean is lower after adaptation on every fold. Deltas are −0.049, −0.127, −0.119, −0.052, −0.001. Seeds lower: 5/5, 5/5, 5/5, 5/5, 2/5. The shared-grid deltas were −0.021, −0.001, −0.076, −0.009, −0.004.
+
+**LSTM and persistence.** Batch size 1 reproduces the published scores (LSTM within `1.6e-7`, persistence exactly). Against the own-timestamps ODE, LSTM all-frame and post-context are lower on all five folds. Persistence all-frame is lower on CHEAL (0.7647 against 1.4829) and higher on the other four. Context frames remain zero error in the LSTM and persistence all-frame columns.
+
+The prefix-60 tail was not rescored. Its ratio stays a shared-grid ratio. No threshold was edited. No checkpoint was written. Detail, seed ranges, and the not-verified list are in `research/log/d026_scorer.md`.

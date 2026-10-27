@@ -44,6 +44,20 @@ full-species LOSO mean.
 | STEME | 0.5234 | 0.5140 | 0.5020 | 0.4928 | 4/5 |
 | ALOMY | 1.0991 | 1.0952 | 0.7183 | 0.7181 | 3/5 |
 
+## D-026
+
+Job `30847467` rescored the cold start and `epoch20.ckpt` on the same test trays, one track at a time. The table above is the shared-grid score. Track counts are unchanged.
+
+| Holdout | Cold-start MSE | Few-shot MSE | Delta | Seeds lower |
+| --- | ---: | ---: | ---: | ---: |
+| ARTVU | 0.6586 | 0.6095 | −0.049 | 5/5 |
+| GALAP | 1.2516 | 1.1249 | −0.127 | 5/5 |
+| CHEAL | 1.2150 | 1.0958 | −0.119 | 5/5 |
+| STEME | 0.8407 | 0.7882 | −0.052 | 5/5 |
+| ALOMY | 1.2370 | 1.2362 | −0.001 | 2/5 |
+
+The five-seed mean is lower after adaptation on every fold. ALOMY seeds 2, 3, and 4 are higher. MAE is in `research/log/d026_scorer.md`.
+
 No further training wave is authorized by this receipt. Validation
 diagnostics (`train_dz_dt_size_std`, acceleration, `val_track_mse_mean`)
 were not logged, because the protocol does not run validation.
