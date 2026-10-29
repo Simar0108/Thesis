@@ -1,10 +1,28 @@
-# Continuous-time Neural ODE for irregular plant growth trajectories
+# Trading Accuracy for Structure: An Audited Multi-Species Benchmark of Latent Neural Ordinary Differential Equations for Plant Growth Forecasting
 
-Draft Methods, Experiments, Results, and a short Discussion. Results
-numbers are taken only from `figures/h1_lock/` and
-`research/conclusions/h1_lock.md`. Do not write a Results sentence that
-claims Wilcoxon vs LSTM as an ODE win. Neural CDE numbers live in
-`research/conclusions/ncdearm.md` and stay out of Results.
+## Introduction
+
+A forecast of plant growth names the canopy size at a later time on that plant's own clock. Camera series are irregular, and the quantity of interest is the future size of one plant. The Moving Fields Weed Dataset records the series as per-plant box trajectories. In the extraction used here, `track_id` joins the boxes of one plant in one tray \cite{genze2024}. HINTS already forecasts height for two crops in one system: lettuce and spinach, from genotype, environment, and observed height, with a growth rate, a lag, and no carrying capacity \cite{riesselman2025}. Predicting a curve's parameters is that prior.
+
+Irregular series are also the setting in which latent ordinary differential equations were proposed. A latent ODE encodes a series through a latent initial state and integrates that state on the observed times \cite{rubanova2019}. Two questions then stand apart. One is whether the latent state is a physiology. The other is what the forecast scores against a discrete baseline when species are held out one at a time. This paper answers both on one audited protocol.
+
+On the single-species experiments that precede this benchmark, a probe can read track identity in the early frames, and the reconstruction objective leaves late size out of the latent initial state. A longer context raises that identity and leaves the late-phenotype readout negative. A Gompertz head read from the same state stays at its initialization, and a residual carries the size path. The closed chain — encoder, context length, and growth-law readout — is objective indifference. <!-- [PENDING APPROVAL] External citation on the interpretability of learned representations in plant science. No key in paper/references.bib. -->
+
+The accuracy question is the one the protocol was written to measure: a tray-disjoint, ten-species, leave-one-species-out forecast, with the endpoints fixed before the jobs. The accountable score is the size error of one track integrated on that track's own timestamps. The earlier batched score evaluates every track in a batch of 32 on the longest track's clock. That number is shared-grid. Each result below names its path, and a ratio uses one path on both sides.
+
+The extraction and the split are the protocol \cite{genze2024}. Ten species clear the bar of 120 usable tracks: AGRRE, ALOMY, ARTVU, CHEAL, ECHCG, GALAP, POAAN, SOLNI, SORFR, and STEME. Those species contribute 1,645 usable tracks, the sum of `n_usable` where `clears_120_usable` is true in `logs/h2_data_audit_fullv2.csv`. The same plants occupy 226 trays, the unique `tray_id` count in `logs/h2_tray_split.csv` (train 129, validation 47, test 50). Each tray is in one split. Five folds hold out ARTVU (*Artemisia vulgaris*), GALAP (*Galium aparine*), CHEAL (*Chenopodium album*), STEME (*Stellaria media*), or ALOMY (*Alopecurus myosuroides*), and train on the other nine of the ten. Fold order below is that order. Five seeds are fit in each fold.
+
+On the own-timestamps path, base-wave held-out size mean squared error is 0.8849, 0.9993, 1.4829, 0.6482, and 1.2006. An LSTM trained on the same split is lower on all five folds. Its all-frame errors are 0.3021, 0.3817, 0.1638, 0.2127, and 1.1831, and its post-context errors are 0.3196, 0.4294, 0.1810, 0.2307, and 1.3101. The ODE post-context errors on the same path are 0.9358, 1.1217, 1.6365, 0.7022, and 1.3284. The LSTM all-frame column counts the three context frames as zero error. The ODE all-frame column counts those frames as forecast error. Removing that credit does not reverse the comparison: post-context, the LSTM is still lower on all five folds. The ALOMY all-frame gap is 0.018. The own-timestamps five-seed band covers a fraction 0.051–0.113 of held-out size observations (0.0541, 0.1033, 0.0510, 0.1134, 0.0985). The shared-grid band on the same checkpoints was 0.069–0.255, and the shared-grid held-out means were 0.4308, 0.4955, 0.6699, 0.3265, and 1.1850. Dividing the own-timestamps mean by the shared-grid mean gives 2.05, 2.02, 2.21, 1.99, and 1.01. Four folds move by about a factor of two. ALOMY moves by 1.01. The own-timestamps ranking of the worst tracks is the failure map that accompanies these means.
+
+Two further arms separate a validation fit from a held-out forecast. Substituting an offline species law and zeroing the residual last layer lowers validation size error on all 25 base-wave checkpoints, with mean drop 0.132. That drop is shared-grid, on the validation trays of the nine training species, and it was not recomputed at batch size 1. Initializing those nine species from the offline law lowers own-timestamps in-distribution test error on every fold, by −0.314, −0.384, −0.408, −0.209, and −0.186. Held out, on the own-timestamps path, the same initialization changes error by −0.230, +0.003, −1.004, +0.236, and +1.291: lower on ARTVU and CHEAL, higher on GALAP, STEME, and ALOMY. The count that is higher on four folds and lower only on CHEAL is the shared-grid comparison, and it is not the own-timestamps result. Few-shot adaptation of the held-out species, scored on that species' existing test trays and not on the full held-out species, lowers the five-seed mean on every fold, by −0.049, −0.127, −0.119, −0.052, and −0.001. Seeds lower are 5/5, 5/5, 5/5, 5/5, and 2/5. ALOMY seeds 2, 3, and 4 are higher.
+
+Section 2 describes the extraction, the 1,645 tracks, and the 226-tray split. Section 3 specifies the latent ODE and the one growth-law parameter vector per species. Section 4 defines the own-timestamps score and the shared-grid call it replaced. Section 5 reports the held-out forecast, the LSTM comparison, the interpretability chain, the law initialization, the few-shot adaptation, and the coverage. Section 6 discusses what the structure costs in accuracy.
+
+---
+
+## Earlier H1 lock draft
+
+The sections below are the H1 lock draft. They are not the sections named in the roadmap above. Results numbers in those sections are taken only from `figures/h1_lock/` and `research/conclusions/h1_lock.md`. Do not write a Results sentence there that claims Wilcoxon vs LSTM as an ODE win. Neural CDE numbers live in `research/conclusions/ncdearm.md` and stay out of Results.
 
 ## Methods
 
