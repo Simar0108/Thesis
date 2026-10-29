@@ -162,7 +162,7 @@ def match_beta() -> dict:
     module = build_module(transformer)
     if float(last_layer_l1(module.model).detach()) != 0.0:
         raise RuntimeError("training fc2 is not the zero initialization")
-    install_reference(module, weight, bias)
+    install_reference(module.model, weight, bias)
     module.residual_penalty_mode = "activity"
     module.residual_penalty_beta = 0.0
     module.eval()
@@ -177,7 +177,7 @@ def match_beta() -> dict:
                     f"penalty={activity_rows[-1][0]:.6g}",
                     flush=True,
                 )
-    zero_last_layer(module)
+    zero_last_layer(module.model)
     p_b = _weighted_mean(activity_rows)
     if not math.isfinite(p_b) or p_b <= 0.0:
         raise RuntimeError(f"reference activity penalty is {p_b}")
