@@ -7,6 +7,7 @@ __pycache__/
 checkpoints/
 *.parquet
 logs/*.log
+logs/d027_jobs.txt
 # Job-written tables. An in-flight summarize must not dirty a
 # git-clean training launch (Step 12 NCDE refuse, D-017).
 logs/*_stopping.json

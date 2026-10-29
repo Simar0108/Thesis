@@ -375,6 +375,37 @@ class LatentODELightning(L.LightningModule):
             + self.z0_reg_weight * self.z0_reg_scale * z0_loss
             + self.diversity_weight * div_loss
         )
+        # D-027. Off unless the trainer sets residual_penalty_mode.
+        # hybrid_loss, its mask, and the validation objective are unchanged.
+        penalty_logs: dict = {}
+        penalty_mode = getattr(self, "residual_penalty_mode", None)
+        if penalty_mode and prefix == "train":
+            from ode.residual_penalty import activity_l2, last_layer_l1
+
+            if not hasattr(self.model, "size_residual"):
+                raise RuntimeError("residual penalty requires size_residual")
+            if penalty_mode == "l1":
+                penalty = last_layer_l1(self.model)
+            elif penalty_mode == "activity":
+                if pad_mask is None:
+                    pad_mask = torch.ones(
+                        pred_loss.shape[0], horizon_t,
+                        dtype=torch.bool, device=pred_loss.device,
+                    )
+                t_span = (t_abs[-1] - t_abs[0]).clamp(min=0.001)
+                t_norm = (t_abs - t_abs[0]) / t_span
+                penalty = activity_l2(
+                    self.model, aux.ht, t_norm, pad_mask, horizon_t,
+                )
+            else:
+                raise RuntimeError(f"unknown residual_penalty_mode={penalty_mode!r}")
+            beta = float(getattr(self, "residual_penalty_beta", 0.0))
+            term = penalty * beta
+            total_loss = total_loss + term
+            penalty_logs = {
+                f"{prefix}_residual_penalty": penalty.detach(),
+                f"{prefix}_residual_penalty_term": term.detach(),
+            }
         with torch.no_grad():
             ode = self.model.ode_func
             t_zero = torch.zeros(1, device=aux.z0.device, dtype=aux.z0.dtype)
@@ -443,6 +474,7 @@ class LatentODELightning(L.LightningModule):
             "head/r_std": r_std.detach(),
         }
         logs.update(logs_pre)
+        logs.update(penalty_logs)
         for key, value in geo_diag.items():
             logs[f"{prefix}_{key}"] = value.detach()
         logs.update(per_channel_mse_logs(
