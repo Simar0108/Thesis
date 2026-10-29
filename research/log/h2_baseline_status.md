@@ -23,3 +23,7 @@ Persistence is a script. For each held-out track, frames after the three context
 The LSTM is the H1 recipe, not a search. `LSTMGrowthModel` is hidden size 64, 2 layers, 3 context frames, context width 256. Training is Adam at `5e-4`, 300 epochs, batch 32, z-scored sigma, the plateau schedule already in `BaselineLightning`. One seed, seed 0, per fold. Train on the nine species' train trays, select on their val trays, score the held-out species with the H2 size MSE. Weights go to `checkpoints/h2_baselines/loso_{holdout}/lstm_seed0/`. W&B project `latent-ode-h2-baselines`, intel, heartbeat, receipt committed before `sbatch`. Five jobs. The H1 run was 100 tracks; an H2 train split is about 1,000 tracks, so a few hours per job is the planning figure, on the order of 15–40 CPU job-hours for the five. This comparison is reporting only. It is not a gate on the base-wave held-out table.
 
 ARIMA stays unscored. Adding it would be a new method, and this sprint does not add one.
+
+## Correction — 2026-10-29
+
+Persistence and the LSTM were scored after the table above. The scores are in `research/log/h2_baseline_receipt.md`. That receipt's ODE column is the shared-grid score. The own-timestamps comparison is in `research/log/d026_scorer.md` and `figures/d026/`. ARIMA is still unscored. The table is the 2026-10-25 record and is left as written.
