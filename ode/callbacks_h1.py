@@ -90,11 +90,16 @@ class NFEBudgetCallback(Callback):
         limit: int = 150,
         sustain_epochs: int = 3,
         out_dir: Path | None = None,
+        *,
+        measure: str = "peak",
     ):
         super().__init__()
+        if measure not in ("peak", "mean"):
+            raise ValueError(f"NFEBudgetCallback measure must be peak or mean, got {measure}")
         self.limit = int(limit)
         self.sustain_epochs = int(sustain_epochs)
         self.out_dir = Path(out_dir) if out_dir is not None else None
+        self.measure = measure
         self.over = 0
         self.paused = False
         self.history: list[dict] = []
@@ -152,15 +157,17 @@ class NFEBudgetCallback(Callback):
             self.out_dir.mkdir(parents=True, exist_ok=True)
             with (self.out_dir / "nfe_history.jsonl").open("a") as handle:
                 handle.write(json.dumps(row) + "\n")
-        if peak > self.limit:
+        statistic = mean_nfe if self.measure == "mean" else peak
+        if statistic > self.limit:
             self.over += 1
         else:
             self.over = 0
         if self.over >= self.sustain_epochs and not self.paused:
             self.paused = True
+            label = "mean" if self.measure == "mean" else "peak"
             msg = (
-                f"PAUSE: ode_nfe peak>{self.limit} for {self.over} consecutive "
-                f"epochs (last peak={peak:.0f})"
+                f"PAUSE: ode_nfe {label}>{self.limit} for {self.over} consecutive "
+                f"epochs (last {label}={statistic:.0f})"
             )
             print(f"[ncde_nfe] {msg}")
             if self.out_dir is not None:

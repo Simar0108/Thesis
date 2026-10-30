@@ -1,5 +1,7 @@
 """CPU checks for cubic Hermite control. No GPU."""
 
+import sys
+
 from ode._pyc_bootstrap import bootstrap
 
 bootstrap()
@@ -134,3 +136,79 @@ def test_nfe_budget_pauses_after_sustain():
         callback.on_train_epoch_end(trainer, module)
     assert callback.paused
     assert trainer.should_stop
+
+
+def _nfe_module(nfe: int):
+    ode = type("O", (), {})()
+    ode.nfe = nfe
+    model = type("M", (), {})()
+    model.ode_func = ode
+
+    class _Mod:
+        def __init__(self):
+            self.model = model
+            self.device = torch.device("cpu")
+
+        def log(self, *args, **kwargs):
+            return None
+
+    class _Tr:
+        current_epoch = 0
+        sanity_checking = False
+        should_stop = False
+
+    return _Mod(), _Tr()
+
+
+def test_nfe_mean_ignores_a_transient_peak(tmp_path):
+    from ode.callbacks_h1 import NFEBudgetCallback
+
+    callback = NFEBudgetCallback(
+        limit=150, sustain_epochs=3, out_dir=tmp_path, measure="mean",
+    )
+    module, trainer = _nfe_module(0)
+    for epoch in range(5):
+        trainer.current_epoch = epoch
+        for nfe in (10, 10, 400):
+            module.model.ode_func.nfe = nfe
+            callback.on_train_batch_end(trainer, module, None, None, 0)
+        callback.on_train_epoch_end(trainer, module)
+    assert not callback.paused
+    assert not trainer.should_stop
+    assert not (tmp_path / "NFE_PAUSE").exists()
+
+
+def test_nfe_mean_pauses_when_the_mean_stays_high(tmp_path):
+    from ode.callbacks_h1 import NFEBudgetCallback
+
+    callback = NFEBudgetCallback(
+        limit=150, sustain_epochs=3, out_dir=tmp_path, measure="mean",
+    )
+    module, trainer = _nfe_module(180)
+    for epoch in range(3):
+        trainer.current_epoch = epoch
+        callback.on_train_batch_end(trainer, module, None, None, 0)
+        callback.on_train_epoch_end(trainer, module)
+    assert callback.paused
+    assert trainer.should_stop
+    text = (tmp_path / "NFE_PAUSE").read_text()
+    assert "mean>150" in text
+
+
+def test_d027_exc_hook_writes_tmpdir(tmp_path, monkeypatch):
+    monkeypatch.setenv("TMPDIR", str(tmp_path))
+    monkeypatch.setenv("SLURM_JOB_ID", "testjob")
+    from ode.train_d027 import install_exc_hook
+
+    previous = sys.excepthook
+    path = install_exc_hook()
+    try:
+        try:
+            raise RuntimeError("d027 hook probe")
+        except RuntimeError:
+            sys.excepthook(*sys.exc_info())
+    finally:
+        sys.excepthook = previous
+    text = path.read_text()
+    assert "RuntimeError: d027 hook probe" in text
+    assert path.name.startswith("d027_exc_testjob_")

@@ -10,6 +10,8 @@ import argparse
 import json
 import math
 import os
+import sys
+import traceback
 from pathlib import Path
 
 os.environ.setdefault("MPLBACKEND", "Agg")
@@ -22,7 +24,7 @@ import lightning as L
 import pandas as pd
 import torch
 from lightning import Trainer
-from lightning.pytorch.callbacks import EMAWeightAveraging, ModelCheckpoint
+from lightning.pytorch.callbacks import Callback, EMAWeightAveraging, ModelCheckpoint
 from lightning.pytorch.loggers import WandbLogger
 
 from ode.callbacks_h1 import (
@@ -56,6 +58,78 @@ HOLDOUT = "CHEAL"
 ARMS = ("l1", "activity")
 LEVELS = (1, 10)
 ROOT_NAME = "h2resreg"
+_RECORD_NAMES = (
+    "best.ckpt",
+    "geo.ckpt",
+    "COMPLETE",
+    "NFE_PAUSE",
+    "penalty.json",
+    "nfe_history.jsonl",
+    "epoch_markers.log",
+)
+
+
+def install_exc_hook() -> Path:
+    """Write the traceback to ``$TMPDIR`` and to the original stderr.
+
+    W&B wraps the logging stack. A hook that only logs can lose the
+    message. The file is the copy that survives that wrapper.
+    """
+    tmp = Path(os.environ.get("TMPDIR") or "/tmp")
+    job = os.environ.get("SLURM_JOB_ID", "local")
+    path = tmp / f"d027_exc_{job}_{os.getpid()}.log"
+    previous = sys.excepthook
+
+    def hook(exc_type, exc, tb):
+        text = "".join(traceback.format_exception(exc_type, exc, tb))
+        if not text.endswith("\n"):
+            text += "\n"
+        try:
+            path.write_text(text)
+        except Exception:
+            pass
+        seen: set[int] = set()
+        for stream in (getattr(sys, "__stderr__", None), sys.stderr):
+            if stream is None or id(stream) in seen:
+                continue
+            seen.add(id(stream))
+            try:
+                stream.write(text)
+                stream.flush()
+            except Exception:
+                pass
+        if previous not in (hook, sys.excepthook, sys.__excepthook__):
+            try:
+                previous(exc_type, exc, tb)
+            except Exception:
+                pass
+
+    sys.excepthook = hook
+    return path
+
+
+class EpochMarkerCallback(Callback):
+    """One flushed marker per validation epoch, plus a one-line side file."""
+
+    def __init__(self, out_dir: Path):
+        super().__init__()
+        self.out_dir = Path(out_dir)
+
+    def on_validation_epoch_end(self, trainer, pl_module) -> None:
+        if trainer.sanity_checking:
+            return
+        line = f"[d027-epoch] epoch={int(trainer.current_epoch)} validation_end\n"
+        sys.stdout.write(line)
+        sys.stdout.flush()
+        try:
+            sys.stderr.flush()
+        except Exception:
+            pass
+        marker = self.out_dir / "epoch_markers.log"
+        with marker.open("a") as handle:
+            handle.write(line)
+            handle.flush()
+            os.fsync(handle.fileno())
 
 
 def _refuse_output(out_dir: Path) -> Path:
@@ -255,7 +329,9 @@ def main() -> None:
     p.add_argument("--project", default="latent-ode-h2")
     p.add_argument("--smoke", action="store_true")
     p.add_argument("--accelerator", default="cpu")
+    p.add_argument("--wave", type=int, choices=(1, 2), default=1)
     args = p.parse_args()
+    install_exc_hook()
     if args.seed < 0 or args.seed > 2:
         raise SystemExit("REFUSE: D-027 seeds are 0, 1, 2")
     if not math.isfinite(args.beta) or args.beta <= 0.0:
@@ -284,10 +360,15 @@ def main() -> None:
         _run_smoke(module, batch, args.arm, float(args.beta))
         return
 
+    if args.wave != 2:
+        raise SystemExit("REFUSE: D-027 wave 1 checkpoints are read-only. Pass --wave 2.")
     tag = f"{args.arm}_b{args.level}"
     out_dir = _refuse_output(
-        REPO / "checkpoints" / ROOT_NAME / f"loso_{HOLDOUT}" / tag / f"seed{args.seed}"
+        REPO / "checkpoints" / ROOT_NAME / "wave2" / f"loso_{HOLDOUT}" / tag / f"seed{args.seed}"
     )
+    present = [name for name in _RECORD_NAMES if (out_dir / name).exists()]
+    if present:
+        raise SystemExit(f"REFUSE: {out_dir} already has a record ({', '.join(present)})")
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "penalty.json").write_text(json.dumps({
         "design": "D-027",
@@ -296,9 +377,11 @@ def main() -> None:
         "beta": args.beta,
         "holdout": HOLDOUT,
         "init": "base-wave",
+        "wave": args.wave,
+        "nfe_measure": "mean",
         "git_hash": git["git_hash"],
     }, indent=2) + "\n")
-    name = f"h2resreg_{HOLDOUT}_{args.arm}_b{args.level}_seed{args.seed}"
+    name = f"h2resreg_wave2_{HOLDOUT}_{args.arm}_b{args.level}_seed{args.seed}"
     print(
         f"[d027] holdout={HOLDOUT} arm={args.arm} level={args.level} "
         f"beta={args.beta:.8g} seed={args.seed} "
@@ -325,9 +408,12 @@ def main() -> None:
             "design": "D-027",
             "ckpt_monitor": "val_full_horizon_mse",
             "init": "base-wave",
+            "wave": args.wave,
+            "nfe_measure": "mean",
         }, allow_val_change=True)
     except Exception as exc:
         print(f"[d027] wandb config skipped: {exc}")
+    install_exc_hook()
     monitor = "val_full_horizon_mse"
     art_cb = ModelCheckpoint(
         dirpath=str(out_dir), filename="geo", monitor="val_geo_loss", mode="min", save_top_k=1,
@@ -336,12 +422,15 @@ def main() -> None:
         min_epoch=0, dirpath=str(out_dir), filename="best",
         monitor=monitor, mode="min", save_top_k=1,
     )
-    nfe_cb = NFEBudgetCallback(limit=150, sustain_epochs=3, out_dir=out_dir)
+    nfe_cb = NFEBudgetCallback(
+        limit=150, sustain_epochs=3, out_dir=out_dir, measure="mean",
+    )
     trainer = Trainer(
         max_epochs=args.epochs,
         logger=logger,
         callbacks=[
             FixedHorizonValCallback(every_n_epochs=1),
+            EpochMarkerCallback(out_dir),
             nfe_cb,
             EMAWeightAveraging(decay=0.999),
             art_cb,

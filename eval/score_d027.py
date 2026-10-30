@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import json
 import math
 import os
@@ -31,8 +32,15 @@ FITS = REPO / "checkpoints" / "h2" / "h2_gompertz_sensitivity.json"
 TRAINED = tuple(name for name in INCLUDED if name != HOLDOUT)
 
 
-def _cell_dir(arm: str, level: int) -> Path:
-    return REPO / "checkpoints" / ROOT_NAME / f"loso_{HOLDOUT}" / f"{arm}_b{level}"
+def _wave_root(wave: int) -> Path:
+    base = REPO / "checkpoints" / ROOT_NAME
+    if wave == 2:
+        return base / "wave2"
+    return base
+
+
+def _cell_dir(arm: str, level: int, wave: int) -> Path:
+    return _wave_root(wave) / f"loso_{HOLDOUT}" / f"{arm}_b{level}"
 
 
 def _law(module) -> dict[str, dict]:
@@ -108,8 +116,8 @@ def _mean(values: list[float]) -> float:
     return sum(values) / len(values)
 
 
-def score_cell(arm: str, level: int, frames, transformer, fits, weight, device) -> dict:
-    root = _cell_dir(arm, level)
+def score_cell(arm: str, level: int, frames, transformer, fits, weight, device, wave: int) -> dict:
+    root = _cell_dir(arm, level, wave)
     val_loader = _loader(frames["val"], transformer, batch_size=1)
     held_loader = _loader(frames["heldout"], transformer, batch_size=1)
     seeds = []
@@ -195,20 +203,26 @@ def score_cell(arm: str, level: int, frames, transformer, fits, weight, device) 
     }
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--wave", type=int, choices=(1, 2), default=1)
+    args = parser.parse_args(argv)
+    if args.wave != 2:
+        raise SystemExit("REFUSE: D-027 wave 1 score is a raw record. Pass --wave 2.")
     fits = load_offline_24h(FITS)
     weight = _law_weight(fits)
     frames = load_frames(HOLDOUT)
     transformer = GaussianStateTransformer(sigma_mode="z_score").fit(frames["train"])
     device = torch.device("cpu")
     cells = [
-        score_cell(arm, level, frames, transformer, fits, weight, device)
+        score_cell(arm, level, frames, transformer, fits, weight, device, args.wave)
         for arm in ("l1", "activity")
         for level in (1, 10)
     ]
     go = any(cell["passes_decision"] for cell in cells)
     payload = {
         "design": "D-027",
+        "wave": args.wave,
         "decision_rule": (
             "GO to a full five-fold LOSO wave only if at least one arm/beta "
             "clears the 0.5 Spearman bar, holds the 1.854 guardrail, and shows "
@@ -222,7 +236,9 @@ def main() -> None:
         },
         "cells": cells,
     }
-    out = REPO / "checkpoints" / ROOT_NAME / "score" / "summary.json"
+    out = _wave_root(args.wave) / "score" / "summary.json"
+    if out.is_file():
+        raise SystemExit(f"REFUSE: {out} already exists")
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(payload, indent=2) + "\n")
     print(f"[d027-score] verdict={payload['verdict']} wrote {out}", flush=True)
