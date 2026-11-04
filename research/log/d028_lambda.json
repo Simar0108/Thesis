@@ -1,0 +1,10 @@
+{
+  "design": "D-028",
+  "holdout": "CHEAL",
+  "L0": 0.46425505918293186,
+  "L0_source": "research/log/d027_beta.json",
+  "P": 1006263533568.0,
+  "lambda": 4.613652822504464e-13,
+  "fits": "checkpoints/h2/h2_gompertz_sensitivity.json",
+  "method": "median_bin_24h"
+}

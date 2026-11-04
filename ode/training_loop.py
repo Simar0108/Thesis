@@ -217,6 +217,7 @@ class LatentODELightning(L.LightningModule):
         species_gompertz: bool = False,
         n_species: int = 10,
         species_embed_dim: int = 16,
+        residual_gate: bool = False,
         **kwargs,
     ) -> None:
         super().__init__()
@@ -273,6 +274,7 @@ class LatentODELightning(L.LightningModule):
             species_gompertz=species_gompertz,
             n_species=n_species,
             species_embed_dim=species_embed_dim,
+            residual_gate=residual_gate,
         )
         self._last_aux = None
         self._last_pred = None
@@ -406,6 +408,24 @@ class LatentODELightning(L.LightningModule):
                 f"{prefix}_residual_penalty": penalty.detach(),
                 f"{prefix}_residual_penalty_term": term.detach(),
             }
+        # D-028 arm A. Off unless the trainer sets law_supervision_lambda.
+        # hybrid_loss, its mask, and the validation objective are unchanged.
+        lam = getattr(self, "law_supervision_lambda", None)
+        theta = getattr(self, "law_supervision_theta", None)
+        if lam and theta is not None and prefix == "train":
+            from ode.law_supervision import squared_distance
+
+            distance = squared_distance(
+                self.model.species_law.weight, theta, int(self.law_supervision_held),
+            )
+            term = distance * float(lam)
+            total_loss = total_loss + term
+            penalty_logs[f"{prefix}_law_supervision"] = distance.detach()
+            penalty_logs[f"{prefix}_law_supervision_term"] = term.detach()
+        gate = getattr(self.model, "residual_gate", None)
+        if gate is not None and prefix == "train":
+            penalty_logs["train_residual_gate_w"] = gate[0].detach()
+            penalty_logs["train_residual_gate_h"] = gate[1].detach()
         with torch.no_grad():
             ode = self.model.ode_func
             t_zero = torch.zeros(1, device=aux.z0.device, dtype=aux.z0.dtype)

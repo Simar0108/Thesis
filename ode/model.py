@@ -447,6 +447,7 @@ class LatentODE(nn.Module):
         species_gompertz: bool = False,
         n_species: int = 10,
         species_embed_dim: int = 16,
+        residual_gate: bool = False,
     ) -> None:
         super().__init__()
         self.solver = solver
@@ -498,6 +499,7 @@ class LatentODE(nn.Module):
         self.species_gompertz = bool(species_gompertz)
         self.species_embedding = None
         self.species_law = None
+        self.residual_gate = None
         if self.species_gompertz:
             self.species_embedding = TrackEmbedding(
                 latent_dim, embed_dim=species_embed_dim, num_embeddings=int(n_species),
@@ -510,6 +512,10 @@ class LatentODE(nn.Module):
             if self.gompertz_readout:
                 self.gompertz_head = GompertzHead(latent_dim)
             self.size_residual = SizeResidualMLP(latent_dim)
+            if residual_gate:
+                if not self.species_gompertz:
+                    raise ValueError("residual_gate requires species_gompertz")
+                self.residual_gate = nn.Parameter(torch.zeros(2))
             self.register_buffer("sigma_mean", torch.zeros(2))
             self.register_buffer("sigma_std", torch.ones(2))
             self.register_buffer("sigma_stats_ready", torch.zeros(1))
@@ -564,6 +570,9 @@ class LatentODE(nn.Module):
         z = (raw - self.sigma_mean.view(1, 1, 2)) / self.sigma_std.view(1, 1, 2)
         z = z.permute(1, 0, 2).to(dtype=pred.dtype)
         residual = self.size_residual(ht, t_norm)
+        gate = self.residual_gate
+        if gate is not None:
+            residual = residual * gate.to(dtype=residual.dtype).view(1, 1, 2)
         pred = pred.clone()
         pred[:, :, 2:4] = z + residual
         return pred
