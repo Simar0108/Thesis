@@ -80,7 +80,9 @@ def score_arm(arm: str, frames, transformer, fits, weight, device) -> dict:
                 "complete": complete,
             })
             continue
-        module = MultiTrackLightning.load_from_checkpoint(ckpt, map_location=device)
+        module = MultiTrackLightning.load_from_checkpoint(
+            ckpt, map_location=device, strict=False,
+        )
         _prepare(module, transformer)
         rows = _law(module)
         held, _, _ = _score(module, held_loader)

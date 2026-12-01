@@ -482,7 +482,7 @@ def main() -> None:
     callbacks.append(BestEpochGateCallback(best_cb, min_epoch=20))
     if args.arm == "stage":
         callbacks.insert(0, TwoStageSchedule())
-    nfe_cb = callbacks[2]
+    nfe_cb = next(cb for cb in callbacks if isinstance(cb, NFEBudgetCallback))
     trainer = Trainer(
         max_epochs=args.epochs,
         logger=logger,

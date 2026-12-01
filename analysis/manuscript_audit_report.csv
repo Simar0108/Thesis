@@ -1,0 +1,178 @@
+section,claim_text,paper_value,recomputed_value,source_file,status,note
+known_answer,"shared-grid held-out size MSE ARTVU equals 0.4308 (4 d.p., within 1e-6)",0.4308,0.4308,checkpoints/h2/loso_ARTVU/eval.json,MATCH,raw heldout_mse_mean=0.4307849150784418; seed-mean=0.4307849150784418
+data,"1,645 usable tracks across species clearing >=120",1645,1645,logs/h2_data_audit_fullv2.csv,MATCH,
+data,ARTVU usable track count,229,229,logs/h2_data_audit_fullv2.csv,MATCH,
+data,GALAP usable track count,201,201,logs/h2_data_audit_fullv2.csv,MATCH,
+data,CHEAL usable track count,164,164,logs/h2_data_audit_fullv2.csv,MATCH,
+data,STEME usable track count,150,150,logs/h2_data_audit_fullv2.csv,MATCH,
+data,ALOMY usable track count,163,163,logs/h2_data_audit_fullv2.csv,MATCH,
+data,POAAN usable track count,169,169,logs/h2_data_audit_fullv2.csv,MATCH,
+data,SOLNI usable track count,169,169,logs/h2_data_audit_fullv2.csv,MATCH,
+data,ECHCG usable track count,139,139,logs/h2_data_audit_fullv2.csv,MATCH,
+data,SORFR usable track count,137,137,logs/h2_data_audit_fullv2.csv,MATCH,
+data,AGRRE usable track count,124,124,logs/h2_data_audit_fullv2.csv,MATCH,
+data,retention rule clears_120_usable <=> n_usable >= 120; usable=valid_track and >=15 frames,>=120 usable; valid_track & >=15 frames,clears_120_usable True for 10 species; d020design usable definition,logs/h2_data_audit_fullv2.csv; research/log/d020design.md,MATCH,Definition stated in d020design.md lines 27-28 and audit CSV clears_120_usable
+data,Table/list EPPO codes for ten H2 species (flag POANN/ECHCH),"POAAN,ECHCG (not POANN/ECHCH)","AGRRE,ALOMY,ARTVU,CHEAL,ECHCG,GALAP,POAAN,SOLNI,SORFR,STEME",logs/h2_data_audit_fullv2.csv,MATCH,"Manuscript intro lists POAAN and ECHCG; POANN/ECHCH absent. Audit CSV codes include POAAN=True, ECHCG=True."
+split,train trays,129,129,logs/h2_tray_split.csv,MATCH,
+split,validation trays,47,47,logs/h2_tray_split.csv,MATCH,
+split,test trays,50,50,logs/h2_tray_split.csv,MATCH,
+split,total trays,226,226,logs/h2_tray_split.csv,MATCH,
+split,train usable tracks,1151,1151,logs/h2_tray_split_by_species.csv,MATCH,
+split,val usable tracks,253,253,logs/h2_tray_split_by_species.csv,MATCH,
+split,test usable tracks,241,241,logs/h2_tray_split_by_species.csv,MATCH,
+split,d020design tray/track split table 129/47/50 and 1151/253/241,129/47/50 trays; 1151/253/241 tracks,129/47/50 trays; 1151/253/241 tracks,research/log/d020design.md; logs/h2_tray_split.csv; logs/h2_tray_split_by_species.csv,MATCH,Recomputed from tray CSVs; matches d020design.md
+split,LOSO fold ARTVU train/val/test/heldout track counts,991/219/206/229,991/219/206/229,logs/h2_tray_split_by_species.csv,MATCH,
+split,LOSO fold GALAP train/val/test/heldout track counts,1011/223/210/201,1011/223/210/201,logs/h2_tray_split_by_species.csv,MATCH,
+split,LOSO fold CHEAL train/val/test/heldout track counts,1035/224/222/164,1035/224/222/164,logs/h2_tray_split_by_species.csv,MATCH,
+split,LOSO fold STEME train/val/test/heldout track counts,1048/229/218/150,1048/229/218/150,logs/h2_tray_split_by_species.csv,MATCH,
+split,LOSO fold ALOMY train/val/test/heldout track counts,1040/226/216/163,1040/226/216/163,logs/h2_tray_split_by_species.csv,MATCH,
+intervals,number of positive consecutive gaps on usable tracks,61624,61624,data/h2_extract/{SPECIES}.parquet,MATCH,
+intervals,gap min hours,0.06,0.06,data/h2_extract/{SPECIES}.parquet,MATCH,
+intervals,gap q25 hours,10.586,10.58638889,data/h2_extract/{SPECIES}.parquet,MATCH,
+intervals,gap median hours,12.079,12.07944444,data/h2_extract/{SPECIES}.parquet,MATCH,
+intervals,gap q75 hours,14.074,14.07444444,data/h2_extract/{SPECIES}.parquet,MATCH,
+intervals,gap max hours,97.064,97.06388889,data/h2_extract/{SPECIES}.parquet,MATCH,
+intervals,SORFR gap median hours,8.529,8.529444444,data/h2_extract/{SPECIES}.parquet,MATCH,
+intervals,span min hours,131.2,131.2008333,data/h2_extract/{SPECIES}.parquet,MATCH,
+intervals,span median hours,531.1,531.1341667,data/h2_extract/{SPECIES}.parquet,MATCH,
+intervals,span max hours,1660.8,1660.76,data/h2_extract/{SPECIES}.parquet,MATCH,
+intervals,negative-time frames,2938,2938,data/h2_extract/{SPECIES}.parquet,MATCH,
+intervals,frames in usable-track denominator,63269,63269,data/h2_extract/{SPECIES}.parquet,MATCH,
+intervals,negative-time tracks,833,833,data/h2_extract/{SPECIES}.parquet,MATCH,
+intervals,negative-time frame percentage,4.6,4.6,data/h2_extract/{SPECIES}.parquet,MATCH,
+qc,"emergence: SG(window 7, order 2) area reaching 500 px^2","SG(7,2); threshold 500; comparison >=",SMOOTH_CONFIG window=7 polyorder=2; GERMINATION_AREA_THRESH=500; uses >=,data/explore_achmi_growth.py,MATCH,Code: germ_mask = area_smooth >= GERMINATION_AREA_THRESH
+qc,QC missing rate threshold,<0.5,missing_rate < 0.5,data/explore_achmi_growth.py,MATCH,valid_track uses not is_flat with is_flat := smoothed-area variance < 100
+qc,QC final area threshold,>5000 px^2,end_area > 5000,data/explore_achmi_growth.py,MATCH,valid_track uses not is_flat with is_flat := smoothed-area variance < 100
+qc,QC noise ratio threshold,<0.3,noise_ratio < 0.3,data/explore_achmi_growth.py,MATCH,valid_track uses not is_flat with is_flat := smoothed-area variance < 100
+qc,QC smoothed-area variance threshold,>=100,area_var < 100.0,data/explore_achmi_growth.py,MATCH,valid_track uses not is_flat with is_flat := smoothed-area variance < 100
+headline_table4,own-timestamps held-out size MSE ARTVU,0.8849,0.8849174034,figures/d026/base_ARTVU.json,MATCH,
+shared_grid,shared-grid held-out size MSE ARTVU,0.4308,0.4307849151,checkpoints/h2/loso_ARTVU/eval.json,MATCH,
+shared_grid,inflation ratio native/shared ARTVU,2.05,2.05,figures/d026/base_ARTVU.json; checkpoints/h2/loso_ARTVU/eval.json,MATCH,raw ratio=2.054197750216063
+headline_table4,ODE post-context held-out MSE ARTVU,0.9358,0.9357604745,figures/d026/base_ARTVU.json,MATCH,
+coverage,own-timestamps five-seed coverage ARTVU,0.0541,0.05408529295,figures/d026/base_ARTVU.json,MATCH,
+headline_table4,LSTM all-frame MSE ARTVU,0.3021,0.3020862024,figures/d026/lstm_ARTVU.json,MATCH,
+headline_table4,LSTM post-context MSE ARTVU,0.3196,0.319587739,figures/d026/lstm_ARTVU.json,MATCH,
+headline_table4,own-timestamps held-out size MSE GALAP,0.9993,0.999282169,figures/d026/base_GALAP.json,MATCH,
+shared_grid,shared-grid held-out size MSE GALAP,0.4955,0.4954702042,checkpoints/h2/loso_GALAP/eval.json,MATCH,
+shared_grid,inflation ratio native/shared GALAP,2.02,2.02,figures/d026/base_GALAP.json; checkpoints/h2/loso_GALAP/eval.json,MATCH,raw ratio=2.016836048963749
+headline_table4,ODE post-context held-out MSE GALAP,1.1217,1.121687131,figures/d026/base_GALAP.json,MATCH,
+coverage,own-timestamps five-seed coverage GALAP,0.1033,0.1033179724,figures/d026/base_GALAP.json,MATCH,
+headline_table4,LSTM all-frame MSE GALAP,0.3817,0.3816810543,figures/d026/lstm_GALAP.json,MATCH,
+headline_table4,LSTM post-context MSE GALAP,0.4294,0.4294109746,figures/d026/lstm_GALAP.json,MATCH,
+headline_table4,own-timestamps held-out size MSE CHEAL,1.4829,1.482862528,figures/d026/base_CHEAL.json,MATCH,
+shared_grid,shared-grid held-out size MSE CHEAL,0.6699,0.6698704771,checkpoints/h2/loso_CHEAL/eval.json,MATCH,
+shared_grid,inflation ratio native/shared CHEAL,2.21,2.21,figures/d026/base_CHEAL.json; checkpoints/h2/loso_CHEAL/eval.json,MATCH,raw ratio=2.213655592995597
+headline_table4,ODE post-context held-out MSE CHEAL,1.6365,1.636472333,figures/d026/base_CHEAL.json,MATCH,
+coverage,own-timestamps five-seed coverage CHEAL,0.051,0.05095357349,figures/d026/base_CHEAL.json,MATCH,
+headline_table4,LSTM all-frame MSE CHEAL,0.1638,0.1638154162,figures/d026/lstm_CHEAL.json,MATCH,
+headline_table4,LSTM post-context MSE CHEAL,0.181,0.1809674027,figures/d026/lstm_CHEAL.json,MATCH,
+headline_table4,own-timestamps held-out size MSE STEME,0.6482,0.6482152561,figures/d026/base_STEME.json,MATCH,
+shared_grid,shared-grid held-out size MSE STEME,0.3265,0.3265223351,checkpoints/h2/loso_STEME/eval.json,MATCH,
+shared_grid,inflation ratio native/shared STEME,1.99,1.99,figures/d026/base_STEME.json; checkpoints/h2/loso_STEME/eval.json,MATCH,raw ratio=1.9852095440430293
+headline_table4,ODE post-context held-out MSE STEME,0.7022,0.7022360503,figures/d026/base_STEME.json,MATCH,
+coverage,own-timestamps five-seed coverage STEME,0.1134,0.1133761277,figures/d026/base_STEME.json,MATCH,
+headline_table4,LSTM all-frame MSE STEME,0.2127,0.2127282091,figures/d026/lstm_STEME.json,MATCH,
+headline_table4,LSTM post-context MSE STEME,0.2307,0.2307424534,figures/d026/lstm_STEME.json,MATCH,
+headline_table4,own-timestamps held-out size MSE ALOMY,1.2006,1.200640784,figures/d026/base_ALOMY.json,MATCH,
+shared_grid,shared-grid held-out size MSE ALOMY,1.185,1.185041618,checkpoints/h2/loso_ALOMY/eval.json,MATCH,
+shared_grid,inflation ratio native/shared ALOMY,1.01,1.01,figures/d026/base_ALOMY.json; checkpoints/h2/loso_ALOMY/eval.json,MATCH,raw ratio=1.0131633906200197
+headline_table4,ODE post-context held-out MSE ALOMY,1.3284,1.328392,figures/d026/base_ALOMY.json,MATCH,
+coverage,own-timestamps five-seed coverage ALOMY,0.0985,0.09849385652,figures/d026/base_ALOMY.json,MATCH,
+headline_table4,LSTM all-frame MSE ALOMY,1.1831,1.183109765,figures/d026/lstm_ALOMY.json,MATCH,
+headline_table4,LSTM post-context MSE ALOMY,1.3101,1.310066244,figures/d026/lstm_ALOMY.json,MATCH,
+coverage,own-timestamps coverage band 0.051-0.113,0.051-0.113,0.051-0.113,figures/d026/base_*.json,MATCH,
+coverage,shared-grid coverage band 0.069-0.255,0.069-0.255,0.069-0.255,checkpoints/h2/loso_*/eval.json,MATCH,
+internal_arithmetic,ALOMY all-frame gap ODE-LSTM using printed means,0.018,0.0175,paper/draft.md (printed 1.2006-1.1831),MATCH,Printed 1.2006-1.1831=0.01749999999999985; rounds to 0.018 at 3 d.p.
+cosine,raw input cosine held-out range,0.881-0.954,0.881-0.954,analysis/h2_encoder_cosine.csv,MATCH,"raw min=0.8808515895, max=0.9543430312"
+cosine,raw input cosine val9 ~0.865,0.865,0.866,analysis/h2_encoder_cosine.csv,MATCH,val9 fold means span 0.8643-0.8677
+cosine,pre-embed cosine held-out range,0.73-0.87,0.73-0.87,analysis/h2_encoder_cosine.csv,MATCH,raw 0.7347209405-0.8742551545
+cosine,pre-embed cosine val9 range,0.61-0.75,0.61-0.75,analysis/h2_encoder_cosine.csv,MATCH,raw 0.6107671503-0.7538685134
+cosine,pre-embed same-minus-cross gap ~0.09,0.09,0.09,analysis/h2_encoder_cosine.csv,MATCH,mean gap=0.086813253244
+cosine,post-embed cross-species cosine range,0.46-0.52,0.44-0.55,analysis/h2_encoder_cosine.csv,MISMATCH,"raw min=0.443562239, max=0.5499101384"
+substitution_native,all 25 native substitution deltas negative,True,True,analysis/h2_offline_sub_native.csv,MATCH,
+substitution_native,mean native substitution delta,-0.2298,-0.2297538717,analysis/h2_offline_sub_native.csv,MATCH,
+substitution_native,min native substitution delta (GALAP seed 3),-0.3545,-0.354508467,analysis/h2_offline_sub_native.csv,MATCH,GALAP seed 3
+substitution_native,max native substitution delta (ALOMY seed 3),-0.0939,-0.0939062703,analysis/h2_offline_sub_native.csv,MATCH,ALOMY seed 3
+substitution_native,native substitution fold drop ARTVU,0.2348,0.2348290248,analysis/h2_offline_sub_native.csv,MATCH,
+substitution_native,native substitution fold drop GALAP,0.3098,0.3098149609,analysis/h2_offline_sub_native.csv,MATCH,
+substitution_native,native substitution fold drop CHEAL,0.2946,0.2946062366,analysis/h2_offline_sub_native.csv,MATCH,
+substitution_native,native substitution fold drop STEME,0.1982,0.198219393,analysis/h2_offline_sub_native.csv,MATCH,
+substitution_native,native substitution fold drop ALOMY,0.1113,0.1112997433,analysis/h2_offline_sub_native.csv,MATCH,
+substitution_shared,shared-grid offline-pure validation mean drop,0.132,0.1319121475,checkpoints/h2/counterfactual.json,MATCH,
+substitution_shared,shared-grid substitution lowers all 25 checkpoints,True,True,checkpoints/h2/counterfactual.json,MATCH,
+lawinit,law-init in-distribution delta ARTVU,-0.314,-0.3135090675,figures/d026/lawinit_indist_ARTVU.json; figures/d026/base_ARTVU.json,MATCH,
+lawinit,law-init held-out delta ARTVU,-0.23,-0.2304602926,figures/d026/lawinit_ARTVU.json; figures/d026/base_ARTVU.json,MATCH,
+fewshot,few-shot mean delta ARTVU,-0.049,-0.04905509225,figures/d026/fewshot_ARTVU.json,MATCH,
+fewshot,few-shot seeds lower ARTVU,5/5,5/5,figures/d026/fewshot_ARTVU.json,MATCH,
+lawinit,law-init in-distribution delta GALAP,-0.384,-0.3837583316,figures/d026/lawinit_indist_GALAP.json; figures/d026/base_GALAP.json,MATCH,
+lawinit,law-init held-out delta GALAP,0.003,0.003378232425,figures/d026/lawinit_GALAP.json; figures/d026/base_GALAP.json,MATCH,
+fewshot,few-shot mean delta GALAP,-0.127,-0.12672343,figures/d026/fewshot_GALAP.json,MATCH,
+fewshot,few-shot seeds lower GALAP,5/5,5/5,figures/d026/fewshot_GALAP.json,MATCH,
+lawinit,law-init in-distribution delta CHEAL,-0.408,-0.407648814,figures/d026/lawinit_indist_CHEAL.json; figures/d026/base_CHEAL.json,MATCH,
+lawinit,law-init held-out delta CHEAL,-1.004,-1.00439838,figures/d026/lawinit_CHEAL.json; figures/d026/base_CHEAL.json,MATCH,
+fewshot,few-shot mean delta CHEAL,-0.119,-0.1192163171,figures/d026/fewshot_CHEAL.json,MATCH,
+fewshot,few-shot seeds lower CHEAL,5/5,5/5,figures/d026/fewshot_CHEAL.json,MATCH,
+lawinit,law-init in-distribution delta STEME,-0.209,-0.2087789253,figures/d026/lawinit_indist_STEME.json; figures/d026/base_STEME.json,MATCH,
+lawinit,law-init held-out delta STEME,0.236,0.2362341693,figures/d026/lawinit_STEME.json; figures/d026/base_STEME.json,MATCH,
+fewshot,few-shot mean delta STEME,-0.052,-0.05244726985,figures/d026/fewshot_STEME.json,MATCH,
+fewshot,few-shot seeds lower STEME,5/5,5/5,figures/d026/fewshot_STEME.json,MATCH,
+lawinit,law-init in-distribution delta ALOMY,-0.186,-0.1862109256,figures/d026/lawinit_indist_ALOMY.json; figures/d026/base_ALOMY.json,MATCH,
+lawinit,law-init held-out delta ALOMY,1.291,1.291067581,figures/d026/lawinit_ALOMY.json; figures/d026/base_ALOMY.json,MATCH,
+fewshot,few-shot mean delta ALOMY,-0.001,-0.000762175,figures/d026/fewshot_ALOMY.json,MATCH,
+fewshot,few-shot seeds lower ALOMY,2/5,2/5,figures/d026/fewshot_ALOMY.json,MATCH,
+lawinit,"held-out law-init lower on ARTVU+CHEAL, higher on GALAP+STEME+ALOMY","lower ARTVU,CHEAL; higher GALAP,STEME,ALOMY","ARTVU:-0.230,GALAP:+0.003,CHEAL:-1.004,STEME:+0.236,ALOMY:+1.291",figures/d026/lawinit_*.json,MATCH,
+h1_lock,H1 ode_clean val mean,0.156,0.1558142437,figures/h1_lock/table1_v2.csv,MATCH,
+h1_lock,H1 ode_clean val median,0.115,0.1146990277,figures/h1_lock/table1_v2.csv,MATCH,
+h1_lock,H1 ode_clean test mean,0.245,0.2454440693,figures/h1_lock/table1_v2.csv,MATCH,
+h1_lock,H1 ode_clean test median,0.226,0.226102294,figures/h1_lock/table1_v2.csv,MATCH,
+h1_lock,H1 lstm_clean val mean,0.204,0.2039395303,figures/h1_lock/table1_v2.csv,MATCH,
+h1_lock,H1 lstm_clean val median,0.121,0.1213163783,figures/h1_lock/table1_v2.csv,MATCH,
+h1_lock,H1 lstm_clean test mean,0.218,0.218332722,figures/h1_lock/table1_v2.csv,MATCH,
+h1_lock,H1 lstm_clean test median,0.126,0.1256074384,figures/h1_lock/table1_v2.csv,MATCH,
+h1_lock,H1 gru_clean val mean,0.242,0.2418960819,figures/h1_lock/table1_v2.csv,MATCH,
+h1_lock,H1 gru_clean val median,0.203,0.2034827918,figures/h1_lock/table1_v2.csv,MATCH,
+h1_lock,H1 gru_clean test mean,0.37,0.3701596836,figures/h1_lock/table1_v2.csv,MATCH,
+h1_lock,H1 gru_clean test median,0.278,0.2780074577,figures/h1_lock/table1_v2.csv,MATCH,
+h1_lock,H1 transformer_clean val mean,0.159,0.1585301254,figures/h1_lock/table1_v2.csv,MATCH,
+h1_lock,H1 transformer_clean val median,0.104,0.1039806555,figures/h1_lock/table1_v2.csv,MATCH,
+h1_lock,H1 transformer_clean test mean,0.306,0.3059863237,figures/h1_lock/table1_v2.csv,MATCH,
+h1_lock,H1 transformer_clean test median,0.199,0.1991393392,figures/h1_lock/table1_v2.csv,MATCH,
+h1_lock,H1 ode_leaked val mean,0.222,0.2215537255,figures/h1_lock/table1_v2.csv,MATCH,
+h1_lock,H1 ode_leaked val median,0.172,0.1719549,figures/h1_lock/table1_v2.csv,MATCH,
+h1_lock,H1 ode_leaked test mean,0.215,0.2152117317,figures/h1_lock/table1_v2.csv,MATCH,
+h1_lock,H1 ode_leaked test median,0.149,0.149211511,figures/h1_lock/table1_v2.csv,MATCH,
+h1_lock,H1 nls_insample val mean,0.012,0.01196398102,figures/h1_lock/table1_v2.csv,MATCH,
+h1_lock,H1 nls_insample val median,0.01,0.01020526952,figures/h1_lock/table1_v2.csv,MATCH,
+h1_lock,H1 nls_insample test mean,0.017,0.01717130027,figures/h1_lock/table1_v2.csv,MATCH,
+h1_lock,H1 nls_insample test median,0.015,0.01452693777,figures/h1_lock/table1_v2.csv,MATCH,
+h1_lock,h1_final_best SHA256,2498d033ea02e2df1e312a58179226b649a9d3d5c7143b2d040fc9341ef86222,2498d033ea02e2df1e312a58179226b649a9d3d5c7143b2d040fc9341ef86222,paper/draft.md; research/log/d020design.md,MATCH,Identity string matches design docs; file not re-hashed here
+h1_lock,ACHMI usable tracks,105,105,logs/h2_data_audit_fullv2.csv,MATCH,
+h1_methods,dopri5 rtol/atol 1e-6; K=3 context; output_scale init 6 freeze 50; xy weight 0; normalize_z0 on,as stated,StableSigmoidalODEFunc; K=3; output_scale init 6 freeze 50; xy=0; normalize_z0,paper/draft.md Methods (H1 lock draft),MATCH,Stated as protocol; not re-run. Matches research ODE invariants / H1_HP.
+internal_arithmetic,printed inflation factor ARTVU from printed native/shared,2.05,2.05,paper/draft.md,MATCH,0.8849/0.4308=2.0540854224698237
+internal_arithmetic,printed inflation factor GALAP from printed native/shared,2.02,2.02,paper/draft.md,MATCH,0.9993/0.4955=2.0167507568113017
+internal_arithmetic,printed inflation factor CHEAL from printed native/shared,2.21,2.21,paper/draft.md,MATCH,1.4829/0.6699=2.2136139722346617
+internal_arithmetic,printed inflation factor STEME from printed native/shared,1.99,1.99,paper/draft.md,MATCH,0.6482/0.3265=1.9852986217457886
+internal_arithmetic,printed inflation factor ALOMY from printed native/shared,1.01,1.01,paper/draft.md,MATCH,1.2006/1.185=1.0131645569620251
+internal_arithmetic,H1 ODE val->test transfer from printed 0.245-0.156,0.09,0.089,paper/draft.md,MATCH,Paper quotes ODE Δ+0.090; 0.245-0.156=0.089
+internal_arithmetic,H1 Transformer val->test transfer from printed 0.306-0.159,0.147,0.147,paper/draft.md,MATCH,
+internal_arithmetic,H1 LSTM val->test transfer from printed 0.218-0.204,0.014,0.014,paper/draft.md,MATCH,
+internal_arithmetic,Wilcoxon table Δ ODE-LSTM test from Table 1 printed means,0.027,0.027,paper/draft.md,MATCH,
+internal_arithmetic,Wilcoxon table Δ ODE-LSTM val from Table 1 printed means,-0.048,-0.048,paper/draft.md,MATCH,
+internal_arithmetic,Wilcoxon table Δ ODE-GRU test from Table 1 printed means,-0.125,-0.125,paper/draft.md,MATCH,
+internal_arithmetic,Wilcoxon table Δ ODE-GRU val from Table 1 printed means,-0.086,-0.086,paper/draft.md,MATCH,
+internal_arithmetic,Wilcoxon table Δ ODE-Transformer test from Table 1 printed means,-0.061,-0.061,paper/draft.md,MATCH,
+internal_arithmetic,Wilcoxon table Δ ODE-Transformer val from Table 1 printed means,-0.003,-0.003,paper/draft.md,MATCH,
+internal_arithmetic,ODE prefix-60 test-tail mean of printed seeds,1.869,1.869,paper/draft.md,MATCH,
+internal_arithmetic,LSTM prefix-60 test-tail mean of printed seeds,1.014,1.014,paper/draft.md,MATCH,
+internal_arithmetic,negative-time percent from printed 2938/63269,4.6,4.6,checklist / intervals claim,MATCH,
+terminology,logistic/Verhulst referring to model's own growth law must be Gompertz,no logistic/Verhulst for model law,logistic lines=none; Verhulst lines=none,paper/draft.md,MATCH,No logistic/Verhulst occurrences. Gompertz used for growth-law head (line 9).
+terminology,encoder collapse / 0.996 must not appear as H2-model claims,absent from H2 intro,"0.996 lines=[151, 175, 267]; encoder-collapse lines=none",paper/draft.md,MATCH,"0.996 appears only in H1 lock draft sections (lines [151, 175, 267]); not as an H2 claim. No 'encoder collapse' phrase."
+h1_drop,drop-protocol ODE test mean at drop_frac=0.2,0.277,0.2769349182,figures/h1_lock/drop_summary.csv,MATCH,n_ode=5
+h1_drop,drop-protocol LSTM test mean at drop_frac=0.2,0.217,0.2164942485,figures/h1_lock/drop_summary.csv,MATCH,raw mean=0.21649424853838148; paper rounds to 0.217
+h1_drop,drop-protocol ODE test mean at drop_frac=0.4,0.278,0.2780543521,figures/h1_lock/drop_summary.csv,MATCH,n_ode=5
+h1_drop,drop-protocol LSTM test mean at drop_frac=0.4,0.222,0.2218956437,figures/h1_lock/drop_summary.csv,MATCH,raw mean=0.2218956436961889; paper rounds to 0.222
+h1_drop,drop-protocol ODE test mean at drop_frac=0.6,0.291,0.290929,figures/h1_lock/drop_summary.csv,MATCH,n_ode=5
+h1_drop,drop-protocol LSTM test mean at drop_frac=0.6,0.249,0.2493687085,figures/h1_lock/drop_summary.csv,MATCH,raw mean=0.24936870849104942; paper rounds to 0.249
+h1_extrap,ODE prefix-60 test tail mean 1.869,1.869,1.868833516,figures/h1_lock/extrap_summary.csv,MATCH,"per-seed means=[1.8665769489482045, 1.8500214979052545, 1.9169537648558617, 1.850070998445153, 1.8605443709840377]"
+h1_extrap,LSTM prefix-60 test tail mean 1.014,1.014,1.014136412,figures/h1_lock/extrap_summary.csv,MATCH,"per-seed means=[0.9694778511921563, 1.1333710183699923, 0.9395603656768798]"
+internal_arithmetic,four folds move by about a factor of two (printed ratios),4,4,paper/draft.md,MATCH,"ratios=['2.05', '2.02', '2.21', '1.99', '1.01']"

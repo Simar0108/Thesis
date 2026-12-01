@@ -1,0 +1,55 @@
+section,line,item,issue_type,detail
+1. Introduction,13,logistic/Verhulst,OK,"Literature/sigmoid context: Continuous-time dynamical models, specifically latent Neural Ordinary Differential Equations (NODEs) [chen2018, rubanova2019], offer an appealing mathematical a"
+1. Introduction,15,logistic/Verhulst,BUG,"Refers to model's own growth law (should be Gompertz): Yet, whether this theoretical promise survives under realistic phenotyping conditions has remained unmeasured. Deep learning models in agriculture are known to "
+1. Introduction,23,logistic/Verhulst,BUG,"Refers to model's own growth law (should be Gompertz): Third, we investigate the reason for the negative results, and pinpoint two mechanisms that account for the gap. Although the context encoder successfully seper"
+1. Introduction,29,logistic/Verhulst,BUG,"Refers to model's own growth law (should be Gompertz): The remainder of the paper is organized around these contributions. Section 2 describes the dataset, trajectory extraction, and the tray-isolated splits that de"
+3.3 Continuous Latent ODE Dynamics,145,logistic/Verhulst,OK,"Literature/sigmoid context: where $\log\text{scale}$ is initialized at $\log(0.35)$, $\sigma(\cdot)$ denotes the logistic sigmoid, and $g_{\text{lag}}(\tilde{t}) = \sigma((\tilde{t} - t_{\"
+1. Introduction,9,kurimayya2025,TYPO_KEY,Spelling 'kurimayya2025' used in manuscript (compare 'kurumayya2025'); also missing from paper/references.bib.
+1. Introduction,9,kurimayya2025,MISSING_BIB,Key 'kurimayya2025' not found in paper/references.bib.
+1. Introduction,9,vandijk2021,MISSING_BIB,Key 'vandijk2021' not found in paper/references.bib.
+1. Introduction,9,genze2024,OK,Key 'genze2024' present in paper/references.bib (line 7).
+1. Introduction,9,chen2026,MISSING_BIB,Key 'chen2026' not found in paper/references.bib.
+1. Introduction,11,rubanova2019,OK,Key 'rubanova2019' present in paper/references.bib (line 84).
+1. Introduction,13,chen2018,MISSING_BIB,Key 'chen2018' not found in paper/references.bib.
+1. Introduction,13,rubanova2019,OK,Key 'rubanova2019' present in paper/references.bib (line 84).
+1. Introduction,13,yu2026,MISSING_BIB,Key 'yu2026' not found in paper/references.bib.
+1. Introduction,13,growthlibrary2023,MISSING_BIB,Key 'growthlibrary2023' not found in paper/references.bib.
+1. Introduction,13,ryo2022,MISSING_BIB,Key 'ryo2022' not found in paper/references.bib.
+1. Introduction,13,mostafa2023,MISSING_BIB,Key 'mostafa2023' not found in paper/references.bib.
+1. Introduction,15,springerxai2026,MISSING_BIB,Key 'springerxai2026' not found in paper/references.bib.
+2.1 Plant Material and Imaging Platform,35,genze2024,OK,Key 'genze2024' present in paper/references.bib (line 7).
+2.1 Plant Material and Imaging Platform,35,genze2024,OK,Key 'genze2024' present in paper/references.bib (line 7).
+3.1 Hybrid Modeling Overview,111,chen2018,MISSING_BIB,Key 'chen2018' not found in paper/references.bib.
+3.1 Hybrid Modeling Overview,111,rubanova2019,OK,Key 'rubanova2019' present in paper/references.bib (line 84).
+3.2 Multi-Frame Context Encoder,131,rubanova2019,OK,Key 'rubanova2019' present in paper/references.bib (line 84).
+3.4 Decoupled Decoder and Parametric Growth Laws,160,zwietering1990,OK,Key 'zwietering1990' present in paper/references.bib (line 77).
+5.1 Forecasting Fidelity: Discrete vs. Continuous Models,244,rubanova2019,OK,Key 'rubanova2019' present in paper/references.bib (line 84).
+5.1 Forecasting Fidelity: Discrete vs. Continuous Models,262,rubanova2019,OK,Key 'rubanova2019' present in paper/references.bib (line 84).
+6.2 Why Discrete Models Outperform Gray-Box NODEs Under Distribution Shift,332,rubanova2019,OK,Key 'rubanova2019' present in paper/references.bib (line 84).
+references.bib,16,riesselman2025,ORPHANED,Entry 'riesselman2025' in paper/references.bib is never cited in paper/manuscript.md.
+references.bib,24,thomas2019,ORPHANED,Entry 'thomas2019' in paper/references.bib is never cited in paper/manuscript.md.
+references.bib,31,yin2003,ORPHANED,Entry 'yin2003' in paper/references.bib is never cited in paper/manuscript.md.
+references.bib,39,liu2018,ORPHANED,Entry 'liu2018' in paper/references.bib is never cited in paper/manuscript.md.
+references.bib,47,tjorve2017,ORPHANED,Entry 'tjorve2017' in paper/references.bib is never cited in paper/manuscript.md.
+references.bib,55,bourdot1984,ORPHANED,Entry 'bourdot1984' in paper/references.bib is never cited in paper/manuscript.md.
+references.bib,63,bourdot1985,ORPHANED,Entry 'bourdot1985' in paper/references.bib is never cited in paper/manuscript.md.
+references.bib,69,zhang1996,ORPHANED,Entry 'zhang1996' in paper/references.bib is never cited in paper/manuscript.md.
+2.1 Plant Material and Imaging Platform,35,[insert camera model and resolution from genze paper],PLACEHOLDER,"Insert placeholder: We used the Moving Fields Weed Dataset (MFWD) [genze2024], an open source greenhouse image collection acquired at the Moving Fields phenotyping facility of the "
+3.6 Optimization and Training Protocol,176,← FIX,PLACEHOLDER,"Inline FIX note: The training objective combined a log-squared error on the two size channels ($\epsilon = 10^{-4}$), a masked MSE physiology term on greenness (weight 0.2), and"
+4.1 Design Principle,189,(PROOF?),PLACEHOLDER,"Inline PROOF? note: Both conditions are violated by standard batched evaluation pipelined for latent ODEs (PROOF?), wherein variable-length trajectories are padded and integrated s"
+6.2 Why Discrete Models Outperform Gray-Box NODEs Under Distribution Shift,334,"[CITE: hybrid UDE/gray-box modeling paper, e.g. Rackauckas et al. 2020]",PLACEHOLDER,Citation placeholder: The residual-bypass diagnostic (Section 5.2.1) demonstrates that when a constrained mechanistic head and an unconstrained neural pathway compete to minimize the
+Abstract,5,"total_usable_tracks=1,645",OK,recomputed=1645
+2.5 Tray-Disjoint Partitioning and Leave-One-Species-Out Design,87,global_split=129/47/50 trays; 1151/253/241 tracks,OK,"recomputed trays={'train': 129, 'test': 50, 'val': 47}, tracks={'test': 241, 'train': 1151, 'val': 253}"
+2.1 Plant Material and Imaging Platform,48,Table 1 EPPO POANN,MISMATCH,"Audit CSV uses 'POAAN', not 'POANN'."
+2.1 Plant Material and Imaging Platform,50,Table 1 EPPO ECHCH,MISMATCH,"Audit CSV uses 'ECHCG', not 'ECHCH'."
+1. Introduction,23,substitution_mean_drop=0.2298,OK,recomputed=0.229754 from analysis/h2_offline_sub_native.csv
+5.2.1 Decoder Capacity vs. Residual Bypass,272,substitution_range=0.094-0.355,OK,recomputed=0.0939-0.3545 from analysis/h2_offline_sub_native.csv
+1. Introduction,23,post_embed_cross_species=0.46-0.52,OK,Matches fold seed-means (0.465-0.521); per-seed range is 0.444-0.550.
+5.3.1 Biological Parameter Anchoring Stabilizes In-Distribution Training,300,law_init_heldout_STEME=+1.291,MISMATCH,"Text assigns +1.291 to STEME and omits ALOMY. Recomputed: STEME=+0.236, ALOMY=+1.291."
+4.4 Quantifying the Evaluation Distortion,232,ALOMY_longest_sequence_claim,MISMATCH,"Contradicts Section 6.4 (line 346), which states loader diagnostics show ALOMY sequences are comparatively short and rarely longest."
+2.3 Biological Time Origin and Sampling Irregularity,70,emergence_threshold_comparison,MISMATCH,"Text says 'exceeded 500 px^2' (>), whereas data/explore_achmi_growth.py uses '>=' (area_smooth >= 500.0)."
+1. Introduction,15,springerxai2026_15_to_20_percent,UNVERIFIABLE,External literature claim [springerxai2026]; paper not in repo.
+2.1 Plant Material and Imaging Platform,35,mfwd_94321_images,UNVERIFIABLE,Dataset release metadata from [genze2024]; raw image count not in repo CSVs.
+2.1 Plant Material and Imaging Platform,35,microplot_dimensions,UNVERIFIABLE,Facility hardware spec from [genze2024]; not stored in repo.
+2.1 Plant Material and Imaging Platform,35,imaging_dates_2021,UNVERIFIABLE,Collection date range from [genze2024]; not verified against raw image metadata in repo.
+3.6 Optimization and Training Protocol,174,node_param_count_484k,UNVERIFIABLE,Parameter count not logged in eval.json or d020design.md; requires instantiating model.
